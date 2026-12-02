@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Performance Predictor</title>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+
+    <h1>Student Performance Predictor</h1>
+    
+    <form id="prediction-form">
+      
+      <p>
+        <label for="study-hours">Study hours per day</label>
+        <input id="study-hours" name="studyHours" type="number"
+               min="0" max="24" step="any" required>
+      </p>
+
+      <p>
+        <label for="sleep-hours">Sleep hours per day</label>
+        <input id="sleep-hours" name="sleepHours" type="number"
+               min="0" max="24" step="any" required>
+      </p>
+
+      <p>
+        <label for="extracurricular-hours">Extracurricular hours per day</label>
+        <input id="extracurricular-hours" name="extracurricularHours"
+               type="number" min="0" max="24" step="any" required>
+      </p>
+
+      <p>
+        <label for="social-hours">Social hours per day</label>
+        <input id="social-hours" name="socialHours" type="number"
+               min="0" max="24" step="any" required>
+      </p>
+
+      <p>
+        <label for="physical-activity-hours">Physical activity hours per day</label>
+        <input id="physical-activity-hours" name="physicalActivityHours"
+               type="number" min="0" max="24" step="any" required>
+      </p>
+
+      <p>
+        <label for="stress-level">Stress level</label>
+        <select id="stress-level" name="stressLevel" required>
+          <option value="" disabled selected>Select a stress level</option>
+          <option value="0">Low</option>
+          <option value="1">Medium</option>
+          <option value="2">High</option>
+        </select>
+      </p>
+
+      <p id="form-error" role="alert"></p>
+      <button type="submit">Predict GPA Band</button>
+    </form>
+
+    <section id="prediction-result" hidden>
+      <h2 id="result-heading" tabindex="-1">Your result</h2>
+      <p id="result"></p>
+      <button id="edit-answers" type="button">Edit answers</button>
+    </section>
+  </main>
+</body>
+</html>
