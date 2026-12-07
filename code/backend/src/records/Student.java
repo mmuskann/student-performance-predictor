@@ -1,3 +1,5 @@
+package records;
+
 public class Student {
     public final double studyHours;
     public final double extracurricularHours;
@@ -7,10 +9,14 @@ public class Student {
     public final int stressLevel;
     public final String band;
 
-    public Student(double studyHours, double extracurricularHours,
-                   double sleepHours, double socialHours,
-                   double physicalActivityHours, int stressLevel,
-                   String band) {
+    public Student(
+            double studyHours,
+            double extracurricularHours,
+            double sleepHours,
+            double socialHours,
+            double physicalActivityHours,
+            int stressLevel,
+            String band) {
         this.studyHours = studyHours;
         this.extracurricularHours = extracurricularHours;
         this.sleepHours = sleepHours;
