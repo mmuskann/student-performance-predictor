@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +35,21 @@ public class RecommendationPreviewServer {
         server.createContext(
             "/api/recommendation-preview",
             RecommendationPreviewServer::handleRequest);
+server.createContext("/", exchange ->
+    serveFile(exchange,
+        "tests/component/recommendation-preview.html",
+        "text/html"));
 
+server.createContext("/recommendation-chart.js", exchange ->
+    serveFile(exchange,
+        "code/frontend/recommendation-chart.js",
+        "application/javascript"));
+
+server.createContext("/recommendation-view.js", exchange ->
+    serveFile(exchange,
+        "code/frontend/recommendation-view.js",
+        "application/javascript"));
+                
         server.start();
 
         System.out.println(
@@ -206,4 +222,37 @@ public class RecommendationPreviewServer {
         exchange.sendResponseHeaders(status, bytes.length);
         exchange.getResponseBody().write(bytes);
     }
+    private static void serveFile(
+        HttpExchange exchange,
+        String filename,
+        String contentType) throws IOException {
+
+    try {
+        if (!exchange.getRequestMethod().equals("GET")) {
+            send(exchange, 405,
+                "{\"error\":\"GET required\"}");
+            return;
+        }
+
+        Path file = Path.of(filename);
+
+        if (!Files.isRegularFile(file)) {
+            send(exchange, 404,
+                "{\"error\":\"File not found\"}");
+            return;
+        }
+
+        byte[] bytes = Files.readAllBytes(file);
+
+        exchange.getResponseHeaders().set(
+            "Content-Type",
+            contentType + "; charset=UTF-8");
+
+        exchange.sendResponseHeaders(200, bytes.length);
+        exchange.getResponseBody().write(bytes);
+
+    } finally {
+        exchange.close();
+    }
+}
 }
