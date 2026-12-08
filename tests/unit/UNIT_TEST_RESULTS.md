@@ -358,6 +358,85 @@ with the trained Random Forest remain pending.
 
 ---
 
+## recommendation-view.js
+
+- Tested by: Aman
+- Date: December 8, 2026
+- Environment: macOS, Node.js v26.14.0
+- Test file: RecommendationViewTest.js
+- Specification: Spec E - Recommendation Display
+
+### Objective
+
+Verify that the frontend correctly displays
+personalized recommendations, target performance
+bands, matched students and comparison graphs.
+
+Verify that unavailable recommendations and
+invalid data are handled correctly.
+
+### Test Cases
+
+| Test ID | Scenario | Expected | Actual | Status |
+|---|---|---|---|---|
+| UT-V01 | Recommendation heading | Correct heading | Correct heading | PASS |
+| UT-V02 | Target band | Medium | Medium | PASS |
+| UT-V03 | Peer count | 2 students | 2 students | PASS |
+| UT-V04 | Recommendation text | Correct advice | Correct advice | PASS |
+| UT-V05 | Comparison graph | SVG generated | SVG generated | PASS |
+| UT-V06 | High-band user | Message without graph | Message without graph | PASS |
+| UT-V07 | No eligible peers | Message without graph | Message without graph | PASS |
+| UT-V08 | Repeated display | No duplicate results | No duplicate results | PASS |
+| UT-V09 | Clear recommendation | Empty container | Empty container | PASS |
+| UT-V10 | Null recommendation data | Error | Error | PASS |
+| UT-V11 | Invalid peer count | Error | Error | PASS |
+| UT-V12 | Missing recommendation text | Error | Error | PASS |
+
+### Testing Techniques
+
+- Functional testing
+- Simulated DOM testing
+- Invalid input testing
+- Exception testing
+- Frontend component testing
+
+### Execution Command
+
+node tests/unit/RecommendationViewTest.js
+
+### Issues Encountered
+
+The initial execution failed because the latest
+files had not been downloaded successfully.
+
+After successfully executing git pull --ff-only,
+the tests were executed again and all passed.
+
+No source code changes were required.
+
+### Results
+
+- Total tests executed: 12
+- Passed: 12
+- Failed: 0
+- Pass rate: 100%
+
+### Conclusion
+
+All 12 recommendation view tests passed.
+
+The frontend display functions correctly present
+recommendation text, target bands, matched students
+and comparison graphs using simulated DOM elements.
+
+High-band users and users without eligible peers
+receive appropriate messages without a graph.
+
+Actual webpage integration and live prediction
+testing remain pending.
+
+---
+
 ## Overall Unit Testing Summary
 
 | Class or Module | Executed | Passed | Failed |
@@ -367,12 +446,26 @@ with the trained Random Forest remain pending.
 | Recommendation | 12 | 12 | 0 |
 | RecommendationChart | 14 | 14 | 0 |
 | RecommendationService | 16 | 16 | 0 |
-| Total | 72 | 72 | 0 |
+| RecommendationView | 12 | 12 | 0 |
+| Total | 84 | 84 | 0 |
 
-Overall pass rate: 100%.
+Overall unit test pass rate: 100%.
 
-All 72 implemented unit test cases passed across
+All 84 implemented unit test cases passed across
 the Java and JavaScript test runs.
+
+## Overall Testing Progress
+
+| Testing Category | Executed | Passed | Failed |
+|---|---|---|---|
+| Java unit testing | 58 | 58 | 0 |
+| JavaScript unit testing | 26 | 26 | 0 |
+| Component integration testing | 7 | 7 | 0 |
+| Manual graph testing | 7 | 7 | 0 |
+| Total | 98 | 98 | 0 |
+
+Full system testing and acceptance testing
+remain pending.
 
 Full system testing and acceptance testing
 remain pending.
