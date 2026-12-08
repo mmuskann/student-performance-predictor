@@ -147,15 +147,83 @@ executed again and passed successfully.
 
 ---
 
+## Recommendation.java
+
+- Tested by: Aman
+- Date: December 8, 2026
+- Environment: macOS, Java 22.0.2
+- Test file: RecommendationTest.java
+- Specification: Spec E - Habit Recommendation
+
+### Objective
+
+Verify that the system generates correct personalized
+habit recommendations using the calculated performance
+gaps and returns the original recommended plan.
+
+### Test Cases
+
+| Test ID | Scenario | Expected | Actual | Status |
+|---|---|---|---|---|
+| UT-E01 | Positive study gap | Increase by 2.00 to 6.00 hours | Increase by 2.00 to 6.00 hours | PASS |
+| UT-E02 | Positive sleep gap | Increase by 1.00 to 8.00 hours | Increase by 1.00 to 8.00 hours | PASS |
+| UT-E03 | Negative social gap | Decrease by 2.00 to 3.00 hours | Decrease by 2.00 to 3.00 hours | PASS |
+| UT-E04 | Zero gaps | Excluded from advice | Excluded from advice | PASS |
+| UT-E05 | Complete recommendation | Correct text and order | Correct text and order | PASS |
+| UT-E06 | Original recommended plan | [6, 2, 8, 3, 2] | [6, 2, 8, 3, 2] | PASS |
+| UT-E07 | Modify returned plan | Original data unchanged | Original data unchanged | PASS |
+| UT-E08 | All gaps equal zero | No habit changes are needed. | No habit changes are needed. | PASS |
+| UT-E09 | Decimal recommendations | Correct two-decimal formatting | Correct two-decimal formatting | PASS |
+| UT-E10 | Null gap data | IllegalArgumentException | IllegalArgumentException | PASS |
+| UT-E11 | Missing required habit | IllegalArgumentException | IllegalArgumentException | PASS |
+| UT-E12 | Invalid gap array | IllegalArgumentException | IllegalArgumentException | PASS |
+
+### Assertion Methods
+
+Objects.equals() compares expected and actual results.
+
+Arrays.equals() verifies the original recommended plan.
+
+String.contains() verifies individual recommendation
+messages.
+
+Exception testing verifies that invalid gap data
+produces an IllegalArgumentException.
+
+### Results
+
+- Total tests executed: 12
+- Passed: 12
+- Failed: 0
+- Pass rate: 100%
+
+### Conclusion
+
+All 12 recommendation unit tests passed successfully.
+
+The class correctly generates recommendations for
+positive and negative gaps, excludes unchanged habits,
+formats decimal values, and returns the original plan
+without modifying the original gap data.
+
+All 30 previous unit tests were also executed again
+and passed successfully.
+
+---
+
 ## Overall Unit Testing Summary
 
 | Class | Executed | Passed | Failed |
 |---|---|---|---|
 | NextBandPeers | 15 | 15 | 0 |
 | PerformanceGapAnalysis | 15 | 15 | 0 |
-| Total | 30 | 30 | 0 |
+| Recommendation | 12 | 12 | 0 |
+| Total | 42 | 42 | 0 |
 
 Overall pass rate: 100%.
 
-These results cover the implemented unit tests.
-Full system and acceptance testing remain pending.
+All three test classes compiled and executed
+successfully.
+
+The comparison graph, full model integration,
+system testing and acceptance testing remain pending.
