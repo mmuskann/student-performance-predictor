@@ -211,19 +211,94 @@ and passed successfully.
 
 ---
 
+## recommendation-chart.js
+
+- Tested by: Aman
+- Date: December 8, 2026
+- Environment: macOS, Node.js v26.14.0
+- Test file: RecommendationChartTest.js
+- Specification: Spec E - Habit Comparison Graph
+
+### Objective
+
+Verify that the comparison graph correctly displays
+current habit hours, recommended hours and signed
+differences for all five daily habits.
+
+### Test Cases
+
+| Test ID | Scenario | Expected | Actual | Status |
+|---|---|---|---|---|
+| UT-G01 | Generate graph | SVG opening and closing tags | Present | PASS |
+| UT-G02 | Habit categories | All five habits | All five habits | PASS |
+| UT-G03 | Comparison bars | 10 bars | 10 bars | PASS |
+| UT-G04 | Legend and axis labels | Labels present | Labels present | PASS |
+| UT-G05 | Positive gap | +2.00 h | +2.00 h | PASS |
+| UT-G06 | Negative gap | -2.00 h | -2.00 h | PASS |
+| UT-G07 | Zero gap | 0.00 h | 0.00 h | PASS |
+| UT-G08 | Stress level | Excluded | Excluded | PASS |
+| UT-G09 | Missing habit | Error | Error | PASS |
+| UT-G10 | Invalid numeric value | Error | Error | PASS |
+| UT-G11 | Incorrect gap | Error | Error | PASS |
+| UT-G12 | Hours outside valid range | Error | Error | PASS |
+| UT-G13 | All zero hours | No NaN or Infinity | No NaN or Infinity | PASS |
+| UT-G14 | Original data | Unchanged | Unchanged | PASS |
+
+### Assertion Methods
+
+Node.js assert.ok() checks the presence of required
+graph elements and labels.
+
+assert.equal() compares expected and actual values.
+
+assert.throws() verifies that invalid graph data
+produces an error.
+
+### Execution Command
+
+node tests/unit/RecommendationChartTest.js
+
+### Results
+
+- Total tests executed: 14
+- Passed: 14
+- Failed: 0
+- Pass rate: 100%
+
+### Issues Encountered
+
+The test file was initially created in an incorrect
+nested directory. Its location was corrected.
+
+The first execution attempt produced a module-not-found
+error. The subsequent execution completed successfully.
+
+### Conclusion
+
+All 14 graph unit tests passed. The graph generator
+produces the required bars, habit labels, legend,
+and signed differences.
+
+Visual browser testing and backend integration
+remain pending.
+
+---
+
 ## Overall Unit Testing Summary
 
-| Class | Executed | Passed | Failed |
+| Class or Module | Executed | Passed | Failed |
 |---|---|---|---|
 | NextBandPeers | 15 | 15 | 0 |
 | PerformanceGapAnalysis | 15 | 15 | 0 |
 | Recommendation | 12 | 12 | 0 |
-| Total | 42 | 42 | 0 |
+| RecommendationChart | 14 | 14 | 0 |
+| Total | 56 | 56 | 0 |
 
 Overall pass rate: 100%.
 
-All three test classes compiled and executed
-successfully.
+All 56 implemented unit test cases passed across
+the Java and JavaScript test runs.
 
-The comparison graph, full model integration,
-system testing and acceptance testing remain pending.
+Full system testing, model integration, visual
+graph verification and acceptance testing
+remain pending.
