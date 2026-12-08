@@ -110,6 +110,10 @@
     const results = document.getElementById("results");
     const error = document.getElementById("error");
     const button = document.getElementById("submit-button");
+    form.addEventListener("input", () => {
+    error.textContent = "";
+    results.replaceChildren();
+});
 
     form.addEventListener("submit", async (event) => {
 
