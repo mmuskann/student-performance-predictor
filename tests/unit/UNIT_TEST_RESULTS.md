@@ -284,6 +284,80 @@ remain pending.
 
 ---
 
+## RecommendationService.java
+
+- Tested by: Aman
+- Date: December 8, 2026
+- Environment: macOS, Java 22.0.2
+- Test file: RecommendationServiceTest.java
+- Specifications: C, D and E
+
+### Objective
+
+Verify that the recommendation service correctly
+coordinates peer selection, performance gap analysis
+and personalized recommendation generation.
+
+Verify that invalid inputs and situations where
+recommendations are unavailable are handled correctly.
+
+### Test Cases
+
+| Test ID | Scenario | Expected | Actual | Status |
+|---|---|---|---|---|
+| UT-S01 | Correct performance bands | Low to Medium | Low to Medium | PASS |
+| UT-S02 | Correct peer count | 2 | 2 | PASS |
+| UT-S03 | Performance gap data | All five gaps correct | All five gaps correct | PASS |
+| UT-S04 | Recommendation output | Correct personalized advice | Correct personalized advice | PASS |
+| UT-S05 | Original plan | [6, 2, 8, 3, 1] | [6, 2, 8, 3, 1] | PASS |
+| UT-S06 | Medium-band user | High-band recommendation | High-band recommendation | PASS |
+| UT-S07 | High-band user | Highest-band message and empty plan | Highest-band message and empty plan | PASS |
+| UT-S08 | No eligible peers | No-peers message and empty plan | No-peers message and empty plan | PASS |
+| UT-S09 | Null habit data | IllegalArgumentException | IllegalArgumentException | PASS |
+| UT-S10 | Incorrect number of habits | IllegalArgumentException | IllegalArgumentException | PASS |
+| UT-S11 | Negative hours | IllegalArgumentException | IllegalArgumentException | PASS |
+| UT-S12 | Hours above 24 | IllegalArgumentException | IllegalArgumentException | PASS |
+| UT-S13 | Invalid numeric value | IllegalArgumentException | IllegalArgumentException | PASS |
+| UT-S14 | Null performance band | IllegalArgumentException | IllegalArgumentException | PASS |
+| UT-S15 | Null dataset | IllegalArgumentException | IllegalArgumentException | PASS |
+| UT-S16 | Unknown performance band | IllegalArgumentException | IllegalArgumentException | PASS |
+
+### Testing Techniques
+
+- Functional testing
+- Boundary value testing
+- Invalid input testing
+- Exception testing
+- Regression testing
+
+### Results
+
+- Total tests executed: 16
+- Passed: 16
+- Failed: 0
+- Pass rate: 100%
+
+### Conclusion
+
+All 16 recommendation service tests passed.
+
+The service successfully coordinates the three
+recommendation components and returns the expected
+performance bands, peer count, gap data,
+recommendations and original plan.
+
+High-band users and users without eligible peers
+receive appropriate messages instead of invalid
+recommendation calculations.
+
+The previous 42 Java unit tests were also executed
+again and passed successfully.
+
+Combined daily-hour validation and integration
+with the trained Random Forest remain pending.
+
+---
+
 ## Overall Unit Testing Summary
 
 | Class or Module | Executed | Passed | Failed |
@@ -292,13 +366,13 @@ remain pending.
 | PerformanceGapAnalysis | 15 | 15 | 0 |
 | Recommendation | 12 | 12 | 0 |
 | RecommendationChart | 14 | 14 | 0 |
-| Total | 56 | 56 | 0 |
+| RecommendationService | 16 | 16 | 0 |
+| Total | 72 | 72 | 0 |
 
 Overall pass rate: 100%.
 
-All 56 implemented unit test cases passed across
+All 72 implemented unit test cases passed across
 the Java and JavaScript test runs.
 
-Full system testing, model integration, visual
-graph verification and acceptance testing
+Full system testing and acceptance testing
 remain pending.
