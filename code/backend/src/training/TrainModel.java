@@ -24,16 +24,15 @@ public class TrainModel {
             students = dataset.getStudents();
         }
 
-        System.out.println("Loaded " + students.size() + " students.");
-
-        int testSize = 10;
-        if (students.size() <= testSize) {
-            throw new IllegalArgumentException("Need more than 10 students to train and test.");
+        if (students.size() < 2) {
+            throw new IllegalArgumentException("Need at least two students to train and test.");
         }
+
+        System.out.println("Loaded " + students.size() + " students.");
 
         Collections.shuffle(students, new Random(42));
 
-        int splitIndex = students.size() - testSize;
+        int splitIndex = (int) (students.size() * 0.80);
         List<Student> trainingStudents = students.subList(0, splitIndex);
         List<Student> testingStudents = students.subList(splitIndex, students.size());
 
@@ -48,12 +47,9 @@ public class TrainModel {
         int correct = 0;
         for (Student student : testingStudents) {
             String prediction = forest.predict(student);
-
             if (student.band.equals(prediction)) {
                 correct++;
             }
-
-            System.out.println("Expected " + student.band + ", predicted " + prediction);
         }
 
         double accuracy = 100.0 * correct / testingStudents.size();
