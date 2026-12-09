@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.Random;
 import records.Student;
 
-public class DecisionTree {
+public class DecisionTree implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     private static final List<String> FEATURES = List.of(
             "studyHours", "extracurricularHours", "sleepHours",
             "socialHours", "physicalActivityHours", "stressLevel");
