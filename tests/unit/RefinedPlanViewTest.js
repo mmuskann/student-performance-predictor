@@ -102,3 +102,17 @@ test("Refined view: clear removes everything", () => {
 
     assert.equal(container.children.length, 0);
 });
+
+test("TC31: Refined view: graph gets the original plan first and the refined plan second", () => {
+    const container = createElement("section");
+    context.displayRefinedPlan(container, foundData());
+
+    const chart = container.children[4];
+    const expected = context.buildRefinedPlanChart([9, 1, 7, 3, 4], [7.5, 2, 7.5, 3, 4]);
+    assert.equal(chart.innerHTML, expected);
+});
+
+test("TC32: Refine button does not submit a form", () => {
+    const button = context.createRefineButton(() => {});
+    assert.equal(button.type, "button");
+});

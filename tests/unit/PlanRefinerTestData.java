@@ -40,6 +40,45 @@ public class PlanRefinerTestData {
         }
     }
 
+    // Test-only forest: votes High only for P1's exact hours (8, 2, 7, 3, 4).
+    static class OnlyPeerForest extends RandomForest {
+        OnlyPeerForest() {
+            super(1);
+        }
+
+        @Override
+        public String predict(User user) {
+            boolean isP1 = user.studyHours == 8.0 && user.extracurricularHours == 2.0
+                    && user.sleepHours == 7.0 && user.socialHours == 3.0
+                    && user.physicalActivityHours == 4.0;
+            return isP1 ? "High" : "Medium";
+        }
+    }
+
+    // Test-only forest: votes High when sleep hours are from 7 to 7.5.
+    static class SleepForest extends RandomForest {
+        SleepForest() {
+            super(1);
+        }
+
+        @Override
+        public String predict(User user) {
+            return (user.sleepHours >= 7.0 && user.sleepHours <= 7.5) ? "High" : "Medium";
+        }
+    }
+
+    // Test-only forest: votes High when study is 7.25 or more, or sleep is 7.75 or less.
+    static class StudyOrSleepForest extends RandomForest {
+        StudyOrSleepForest() {
+            super(1);
+        }
+
+        @Override
+        public String predict(User user) {
+            return (user.studyHours >= 7.25 || user.sleepHours <= 7.75) ? "High" : "Medium";
+        }
+    }
+
     // Test-only forest: always votes for the same band.
     static class FixedForest extends RandomForest {
         private final String band;
