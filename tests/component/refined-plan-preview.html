@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Plan Refiner Preview</title>
+
+    <script src="../../code/frontend/recommendation-chart.js" defer></script>
+    <script src="../../code/frontend/recommendation-view.js" defer></script>
+    <script src="../../code/frontend/refined-plan-chart.js" defer></script>
+    <script src="../../code/frontend/refined-plan-view.js" defer></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+        }
+
+        select {
+            padding: 8px;
+            margin-top: 4px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #refined {
+            margin-top: 20px;
+            border-top: 1px solid #dddddd;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Student Performance Predictor</h1>
+
+<p>
+    TEST MODE: Uses fake results to show the recommendation
+    and the Plan Refiner. No live prediction.
+</p>
+
+<label for="example">Example student</label>
+<select id="example">
+    <option value="found">Medium student, a refined plan is found</option>
+    <option value="notFound">Low student, no better plan is found</option>
+</select>
+
+<button id="show-button" type="button">Show Recommendation</button>
+
+<section id="results" aria-live="polite"></section>
+<section id="refined" aria-live="polite"></section>
+
+<script>
+    // Fake results. The first example is the worked example from
+    // Assignment 3: user (7, 2, 8, 3, 4), original plan (9, 1, 7, 3, 4),
+    // refined plan (7.5, 2, 7.5, 3, 4).
+    const examples = {
+        found: {
+            recommendation: {
+                predictedBand: "Medium",
+                targetBand: "High",
+                peerCount: 3,
+                recommendation:
+                    "Increase study hours by 2.00 to 9.00 hours per day.\n" +
+                    "Decrease extracurricular activity hours by 1.00 to 1.00 hours per day.\n" +
+                    "Decrease sleep hours by 1.00 to 7.00 hours per day.",
+                gaps: {
+                    studyHours: [7, 9, 2],
+                    extracurricularHours: [2, 1, -1],
+                    sleepHours: [8, 7, -1],
+                    socialHours: [3, 3, 0],
+                    physicalActivityHours: [4, 4, 0]
+                }
+            },
+            refined: {
+                found: true,
+                originalPlan: [9, 1, 7, 3, 4],
+                refinedPlan: [7.5, 2, 7.5, 3, 4],
+                originalAdjustment: 2.4495,
+                refinedAdjustment: 0.7071
+            }
+        },
+        notFound: {
+            recommendation: {
+                predictedBand: "Low",
+                targetBand: "Medium",
+                peerCount: 10,
+                recommendation:
+                    "Increase study hours by 2.10 to 7.40 hours per day.\n" +
+                    "Decrease extracurricular activity hours by 1.40 to 2.10 hours per day.\n" +
+                    "Decrease sleep hours by 0.40 to 7.60 hours per day.\n" +
+                    "Decrease social hours by 0.90 to 3.30 hours per day.\n" +
+                    "Increase physical activity hours by 0.60 to 3.60 hours per day.",
+                gaps: {
+                    studyHours: [5.3, 7.4, 2.1],
+                    extracurricularHours: [3.5, 2.1, -1.4],
+                    sleepHours: [8.0, 7.6, -0.4],
+                    socialHours: [4.2, 3.3, -0.9],
+                    physicalActivityHours: [3.0, 3.6, 0.6]
+                }
+            },
+            refined: {
+                found: false,
+                originalPlan: [7.4, 2.1, 7.6, 3.3, 3.6]
+            }
+        }
+    };
+
+    const results = document.getElementById("results");
+    const refined = document.getElementById("refined");
+
+    document.getElementById("show-button").addEventListener("click", () => {
+
+        const example = examples[document.getElementById("example").value];
+
+        clearRefinedPlan(refined);
+        displayRecommendation(results, example.recommendation);
+
+        // The Refine plan button goes under the recommendation.
+        results.appendChild(createRefineButton(() => {
+            displayRefinedPlan(refined, example.refined);
+        }));
+    });
+</script>
+
+</body>
+</html>
