@@ -5,7 +5,10 @@ import java.util.List;
 import java.util.Random;
 import records.Student;
 
-public class RandomForest {
+public class RandomForest implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
+    
     private final List<DecisionTree> trees;
 
     private RandomForest(List<DecisionTree> trees) {
