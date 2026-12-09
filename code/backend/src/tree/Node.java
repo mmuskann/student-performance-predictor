@@ -1,6 +1,7 @@
 package tree;
 
-public class Node {
+public class Node implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
 
     public final String feature;
     public final double threshold;
