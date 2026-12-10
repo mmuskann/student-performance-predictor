@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Recommendation Integration Preview</title>
+
+    <script src="/recommendation-chart.js" defer></script>
+    <script src="/recommendation-view.js" defer></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+        }
+
+        input, select {
+            padding: 8px;
+            margin-top: 4px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #error {
+            color: #b91c1c;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Student Performance Predictor</h1>
+
+<p>
+    TEST MODE: Uses synthetic student records and a
+    supplied performance band, not a live prediction.
+</p>
+
+<form id="preview-form">
+
+    <label for="study">Study hours</label>
+    <input id="study" name="studyHours"
+           type="number" min="0" max="24"
+           step="any" value="4" required>
+
+    <label for="extra">Extracurricular hours</label>
+    <input id="extra" name="extracurricularHours"
+           type="number" min="0" max="24"
+           step="any" value="2" required>
+
+    <label for="sleep">Sleep hours</label>
+    <input id="sleep" name="sleepHours"
+           type="number" min="0" max="24"
+           step="any" value="7" required>
+
+    <label for="social">Social hours</label>
+    <input id="social" name="socialHours"
+           type="number" min="0" max="24"
+           step="any" value="5" required>
+
+    <label for="physical">Physical activity hours</label>
+    <input id="physical" name="physicalActivityHours"
+           type="number" min="0" max="24"
+           step="any" value="2" required>
+
+    <label for="stress">Stress level</label>
+    <select id="stress" name="stressLevel">
+        <option value="0">Low</option>
+        <option value="1" selected>Medium</option>
+        <option value="2">High</option>
+    </select>
+
+    <label for="band">Supplied GPA band</label>
+    <select id="band" name="predictedBand">
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+    </select>
+
+    <br>
+
+    <button id="submit-button" type="submit">
+        Get Recommendations
+    </button>
+
+</form>
+
+<p id="error" role="alert"></p>
+
+<section id="results" aria-live="polite"></section>
+
+<script>
+    const form = document.getElementById("preview-form");
+    const results = document.getElementById("results");
+    const error = document.getElementById("error");
+    const button = document.getElementById("submit-button");
+    form.addEventListener("input", () => {
+    error.textContent = "";
+    results.replaceChildren();
+});
+
+    form.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        error.textContent = "";
+        results.replaceChildren();
+
+        let totalHours = 0;
+
+        for (const input of
+             form.querySelectorAll('input[type="number"]')) {
+
+            totalHours += input.valueAsNumber;
+        }
+
+        if (totalHours - 24 > 1e-12) {
+
+            error.textContent =
+                "Total daily hours cannot exceed 24.";
+
+            return;
+        }
+
+        button.disabled = true;
+
+        try {
+
+            const response = await fetch(
+                "/api/recommendation-preview",
+                {
+                    method: "POST",
+                    body: new URLSearchParams(
+                        new FormData(form))
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error ||
+                    "Recommendation request failed.");
+            }
+
+            displayRecommendation(results, data);
+
+        } catch (err) {
+
+            results.replaceChildren();
+            error.textContent = err.message;
+
+        } finally {
+
+            button.disabled = false;
+        }
+    });
+</script>
+
+</body>
+</html>

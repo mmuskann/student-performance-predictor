@@ -14,6 +14,7 @@ public class StudentDataset {
 
         while (dataFile.hasNextLine()) {
             String[] columns = dataFile.nextLine().split(",");
+            int studentId = Integer.parseInt(columns[0].trim());
 
             
             double studyHours = Double.parseDouble(columns[1]);
@@ -24,9 +25,8 @@ public class StudentDataset {
             double gpa = Double.parseDouble(columns[6]);
             int stressLevel = encodeStress(columns[7].trim());
 
-            students.add(new Student(
-                    studyHours, extracurricularHours, sleepHours,
-                    socialHours, physicalActivityHours, stressLevel, toBand(gpa)));
+            students.add(new Student(studentId, studyHours, extracurricularHours, 
+            sleepHours, socialHours, physicalActivityHours, stressLevel,toBand(gpa)));
         }
     }
 
