@@ -1,9 +1,9 @@
 package refiner;
 
 import java.util.ArrayList;
-import models.RandomForest;
 import records.Student;
 import records.User;
+import tree.RandomForest;
 
 // Spec F (FR-3): look for a smaller change than the original plan that the forest
 // still puts in the next band. It starts from the results of FR-2: the closest
@@ -14,18 +14,18 @@ public class PlanRefiner {
     private final User user;
     private final Student closestPeer;
     private final double[] originalPlan;
-    private final RandomForest forest;
+    private final BandPredictor predictor;
     private final double[] factors = {0, 0.25, 0.5, 0.75, 1};
 
     private double[] refinedPlan;
     private double originalAdjustment;
     private double refinedAdjustment;
 
-    public PlanRefiner(User user, Student closestPeer, double[] originalPlan, RandomForest forest) {
+    public PlanRefiner(User user, Student closestPeer, double[] originalPlan, BandPredictor predictor) {
         this.user = user;
         this.closestPeer = closestPeer;
         this.originalPlan = originalPlan.clone();
-        this.forest = forest;
+        this.predictor = predictor;
     }
 
     // Returns true if a better plan was found.
@@ -45,9 +45,9 @@ public class PlanRefiner {
             }
 
             // the forest gets the candidate hours plus the user's own stress level
-            User test = new User(candidate[0], candidate[1], candidate[2],
-                    candidate[3], candidate[4], user.stressLevel);
-            if (!forest.predict(test).equals(nextBand)) {
+            Student test = new Student(candidate[0], candidate[1], candidate[2],
+                    candidate[3], candidate[4], user.stressLevel, null);
+            if (!predictor.predict(test).equals(nextBand)) {
                 continue;
             }
 

@@ -10,7 +10,7 @@ public class PlanRefinerTest {
 
     private static final double[] R = {9.0, 1.0, 7.0, 3.0, 4.0};
 
-    private PlanRefiner refiner(models.RandomForest forest) {
+    private PlanRefiner refiner(refiner.BandPredictor forest) {
         return new PlanRefiner(PlanRefinerTestData.userU(), PlanRefinerTestData.p1(), R, forest);
     }
 
