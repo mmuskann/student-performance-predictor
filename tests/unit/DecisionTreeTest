@@ -1,0 +1,64 @@
+package unit;
+
+import java.util.List;
+
+import records.Student;
+import tree.DecisionTree;
+
+public class DecisionTreeTest {
+
+    public static void main(String[] args) {
+        testSingleLeaf();
+        testStudyHoursSplit();
+        testMajorityBand();
+
+        System.out.println("All DecisionTree tests passed.");
+    }
+
+    private static void testSingleLeaf() {
+        DecisionTree tree = DecisionTree.train(List.of(
+                makeStudent(2.0, "Low"),
+                makeStudent(5.0, "Low")
+        ));
+
+        checkPrediction("Single leaf", "Low", tree.predict(makeStudent(6.0, "Medium")));
+    }
+
+    private static void testStudyHoursSplit() {
+        DecisionTree tree = DecisionTree.train(List.of(
+                makeStudent(2.0, "Low"),
+                makeStudent(5.0, "Low"),
+                makeStudent(6.0, "High")
+        ));
+
+        Student belowThreshold = makeStudent(4.0, "Medium");
+        Student atThreshold = makeStudent(5.0, "Medium");
+        Student aboveThreshold = makeStudent(5.5, "Medium");
+
+        checkPrediction("Below threshold", "Low", tree.predict(belowThreshold));
+        checkPrediction("At threshold", "Low", tree.predict(atThreshold));
+        checkPrediction("Above threshold", "High", tree.predict(aboveThreshold));
+    }
+
+    private static void testMajorityBand() {
+        DecisionTree tree = DecisionTree.train(List.of(
+                makeStudent(5.0, "Low"),
+                makeStudent(5.0, "High"),
+                makeStudent(5.0, "High")
+        ));
+
+        checkPrediction("Majority band", "High", tree.predict(makeStudent(5.0, "Medium")));
+    }
+
+    private static Student makeStudent(double studyHours, String band) {
+        return new Student(studyHours, 2.0, 8.0, 2.0, 1.0, 2, band);
+    }
+
+    private static void checkPrediction(String testName, String expected, String actual) {
+        if (!expected.equals(actual)) {
+            throw new AssertionError(testName + " expected " + expected + " but got " + actual);
+        }
+
+        System.out.println(testName + " test passed.");
+    }
+}
