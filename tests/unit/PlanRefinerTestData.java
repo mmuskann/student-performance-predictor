@@ -3,14 +3,13 @@ import java.util.Scanner;
 import refiner.BandPredictor;
 import tree.RandomForest;
 import records.Student;
-import records.User;
 
 // Test data for the Plan Refiner tests (Assignment 3, section 1.4).
 public class PlanRefinerTestData {
 
     // Standard user U: 7.0, 2.0, 8.0, 3.0, 4.0, stress Moderate (1)
-    static User userU() {
-        return new User(7.0, 2.0, 8.0, 3.0, 4.0, 1);
+    static Student userU() {
+        return new Student(7.0, 2.0, 8.0, 3.0, 4.0, 1, null);
     }
 
     // Closest next-band peer P1 from toy dataset T4

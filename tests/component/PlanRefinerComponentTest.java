@@ -6,7 +6,6 @@ import recommendation.NextBandPeers;
 import recommendation.PerformanceGapAnalysis;
 import recommendation.Recommendation;
 import records.Student;
-import records.User;
 import refiner.PlanRefiner;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +15,7 @@ public class PlanRefinerComponentTest {
 
     @Test
     void recommendationToRefinedPlan() {
-        User u = PlanRefinerTestData.userU();
+        Student u = PlanRefinerTestData.userU();
         double[] userHabits = {u.studyHours, u.extracurricularHours, u.sleepHours,
                 u.socialHours, u.physicalActivityHours};
 

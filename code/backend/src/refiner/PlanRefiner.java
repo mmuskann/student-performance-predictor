@@ -2,8 +2,6 @@ package refiner;
 
 import java.util.ArrayList;
 import records.Student;
-import records.User;
-import tree.RandomForest;
 
 // Spec F (FR-3): look for a smaller change than the original plan that the forest
 // still puts in the next band. It starts from the results of FR-2: the closest
@@ -11,7 +9,7 @@ import tree.RandomForest;
 // original plan (Recommendation.getOriginalPlan).
 public class PlanRefiner {
 
-    private final User user;
+    private final Student user;   // the user's hours and stress level (band not known yet)
     private final Student closestPeer;
     private final double[] originalPlan;
     private final BandPredictor predictor;
@@ -21,7 +19,7 @@ public class PlanRefiner {
     private double originalAdjustment;
     private double refinedAdjustment;
 
-    public PlanRefiner(User user, Student closestPeer, double[] originalPlan, BandPredictor predictor) {
+    public PlanRefiner(Student user, Student closestPeer, double[] originalPlan, BandPredictor predictor) {
         this.user = user;
         this.closestPeer = closestPeer;
         this.originalPlan = originalPlan.clone();
@@ -126,11 +124,6 @@ public class PlanRefiner {
 
     public double getRefinedAdjustment() {
         return refinedAdjustment;
-    }
-
-    private static double[] habitsOf(User user) {
-        return new double[] {user.studyHours, user.extracurricularHours, user.sleepHours,
-                user.socialHours, user.physicalActivityHours};
     }
 
     private static double[] habitsOf(Student student) {

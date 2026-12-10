@@ -113,7 +113,7 @@ public class PlanRefinerTest {
     // (7.25, 2, 8, 3, 3) and (7, 2, 7.75, 3, 3) both change 0.25; study 7 < 7.25, so the second wins.
     @Test
     void tieGoesToSmallerValues() {
-        records.User user = new records.User(7.0, 2.0, 8.0, 3.0, 3.0, 1);
+        records.Student user = new records.Student(7.0, 2.0, 8.0, 3.0, 3.0, 1, null);
         records.Student peer = new records.Student(102, 8.0, 2.0, 7.0, 3.0, 3.0, 2, "High");
         PlanRefiner pr = new PlanRefiner(user, peer, new double[] {9.0, 1.0, 7.0, 3.0, 3.0},
                 new PlanRefinerTestData.StudyOrSleepForest());
