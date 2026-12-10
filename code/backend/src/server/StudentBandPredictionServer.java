@@ -13,6 +13,15 @@ import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
 import java.util.Map;
 import records.Student;
+import dataset.StudentDataset;
+import recommendation.RecommendationService;
+import recommendation.RecommendationService.Result;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import java.util.Scanner;
+import java.util.StringJoiner;
 import tree.RandomForest;
 
 public class StudentBandPredictionServer {
@@ -27,9 +36,17 @@ public class StudentBandPredictionServer {
             forest = (RandomForest) input.readObject();
         }
 
+        List<Student> peers = loadRecommendationPeers();
+
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 8080), 0);
 
-        server.createContext("/api/predict", exchange -> predict(exchange, forest));
+        server.createContext("/api/predict", exchange -> predict(exchange, forest, peers));
+        server.createContext("/recommendation-chart.js", exchange ->
+                sendFile(exchange, FRONTEND_FOLDER.resolve("recommendation-chart.js"),
+                        "text/javascript"));
+        server.createContext("/recommendation-view.js", exchange ->
+                sendFile(exchange, FRONTEND_FOLDER.resolve("recommendation-view.js"),
+                        "text/javascript"));
         server.createContext("/app.js", exchange ->
                 sendFile(exchange, FRONTEND_FOLDER.resolve("app.js"), "text/javascript"));
         server.createContext("/", exchange ->
@@ -39,7 +56,7 @@ public class StudentBandPredictionServer {
         System.out.println("Open http://127.0.0.1:8080");
     }
 
-    private static void predict(HttpExchange exchange, RandomForest forest) throws IOException {
+    private static void predict(HttpExchange exchange, RandomForest forest, List<Student> peers) throws IOException {
         if (!"POST".equals(exchange.getRequestMethod())) {
             exchange.getResponseHeaders().set("Allow", "POST");
             send(exchange, 405, "text/plain", "Use POST to submit a prediction.");
@@ -61,6 +78,15 @@ public class StudentBandPredictionServer {
         }
 
         String band = forest.predict(student);
+        double[] habits = {
+            student.studyHours,
+            student.extracurricularHours,
+            student.sleepHours,
+            student.socialHours,
+            student.physicalActivityHours
+        };
+        Result recommendation = RecommendationService.generate(
+                habits, band, peers);
 
         try {
             saveSubmission(student, band);
@@ -70,7 +96,73 @@ public class StudentBandPredictionServer {
             return;
         }
 
-        send(exchange, 200, "text/plain", band);
+        send(exchange, 200, "application/json", toJson(recommendation));
+    }
+
+    private static List<Student> loadRecommendationPeers() throws IOException {
+        List<Student> students;
+        try (Scanner input = new Scanner(
+                Path.of("code/model/data/student_lifestyle_dataset.csv"))) {
+            students = new StudentDataset(input).getStudents();
+        }
+        if (students.size() < 2) {
+            throw new IllegalArgumentException("Need at least two dataset records.");
+        }
+
+        // Match TrainModel's seed and split; keep held-out records out of the pool.
+        Collections.shuffle(students, new Random(42));
+        int splitIndex = (int) (students.size() * 0.80);
+        return List.copyOf(students.subList(0, splitIndex));
+    }
+
+    private static String toJson(Result result) {
+
+        StringJoiner gaps = new StringJoiner(",", "{", "}");
+
+        for (Map.Entry<String, double[]> entry :
+                result.gaps().entrySet()) {
+
+            gaps.add(quote(entry.getKey()) + ":" +
+                Arrays.toString(entry.getValue()));
+        }
+
+        return "{"
+            + "\"predictedBand\":" + quote(result.predictedBand()) + ","
+            + "\"targetBand\":" + quote(result.targetBand()) + ","
+            + "\"peerCount\":" + result.peerCount() + ","
+            + "\"recommendation\":" + quote(result.recommendation()) + ","
+            + "\"gaps\":" + gaps + ","
+            + "\"originalPlan\":" + Arrays.toString(result.originalPlan())
+            + "}";
+    }
+
+    private static String quote(String value) {
+
+        if (value == null) {
+            return "null";
+        }
+
+        StringBuilder escaped = new StringBuilder("\"");
+
+        for (char c : value.toCharArray()) {
+            switch (c) {
+                case '"' -> escaped.append("\\\"");
+                case '\\' -> escaped.append("\\\\");
+                case '\n' -> escaped.append("\\n");
+                case '\r' -> escaped.append("\\r");
+                case '\t' -> escaped.append("\\t");
+                default -> {
+                    if (c < 32) {
+                        escaped.append(
+                            String.format("\\u%04x", (int) c));
+                    } else {
+                        escaped.append(c);
+                    }
+                }
+            }
+        }
+
+        return escaped.append('"').toString();
     }
 
     private static Student readStudent(String body) {
