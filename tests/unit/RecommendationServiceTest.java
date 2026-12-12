@@ -1,3 +1,6 @@
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
+import static org.junit.jupiter.api.Assertions.*;
 import records.Student;
 import recommendation.RecommendationService;
 import recommendation.RecommendationService.Result;
@@ -7,7 +10,10 @@ import java.util.Arrays;
 
 public class RecommendationServiceTest {
 
-    public static void main(String[] args) {
+    private final java.util.ArrayList<DynamicTest> cases = new java.util.ArrayList<>();
+
+    @TestFactory
+    java.util.List<DynamicTest> cases() {
 
         double[] user = {4, 2, 7, 5, 2};
 
@@ -120,29 +126,14 @@ public class RecommendationServiceTest {
             () -> RecommendationService.generate(
                 user, "Unknown", students));
 
-        System.out.println(
-            "All 16 recommendation service tests passed.");
+        return cases;
     }
 
-    static void check(String name, boolean passed) {
-
-        if (!passed) {
-            throw new AssertionError(name + " failed");
-        }
-
-        System.out.println("PASS: " + name);
+    private void check(String name, boolean passed) {
+        cases.add(DynamicTest.dynamicTest(name, () -> assertTrue(passed)));
     }
 
-    static void expectError(String name, Runnable test) {
-
-        try {
-            test.run();
-        } catch (IllegalArgumentException e) {
-            System.out.println("PASS: " + name);
-            return;
-        }
-
-        throw new AssertionError(
-            name + ": Expected IllegalArgumentException");
+    private void expectError(String name, Runnable action) {
+        cases.add(DynamicTest.dynamicTest(name, () -> assertThrows(IllegalArgumentException.class, action::run)));
     }
 }

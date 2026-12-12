@@ -9,11 +9,15 @@ public class RecommendationService {
     public record Result(
         String predictedBand,
         String targetBand,
-        int peerCount,
+        List<Student> peers,
         String recommendation,
         Map<String, double[]> gaps,
         double[] originalPlan
-    ) {}
+    ) {
+        public int peerCount() {
+            return peers.size();
+        }
+    }
 
     public static Result generate(
             double[] userHabits,
@@ -46,7 +50,7 @@ public class RecommendationService {
             return new Result(
                 predictedBand,
                 null,
-                0,
+                List.of(),
                 "You are already in the highest performance band.",
                 Map.of(),
                 new double[0]
@@ -62,7 +66,7 @@ public class RecommendationService {
             return new Result(
                 predictedBand,
                 targetBand,
-                0,
+                List.of(),
                 "No eligible next-band peers were found.",
                 Map.of(),
                 new double[0]
@@ -82,7 +86,7 @@ public class RecommendationService {
         return new Result(
             predictedBand,
             targetBand,
-            peers.size(),
+            List.copyOf(peers),
             advice,
             gaps,
             plan

@@ -27,14 +27,45 @@ public class DecisionTree implements java.io.Serializable {
 
     public static DecisionTree train(
             List<Student> students, int featuresPerSplit, Random random) {
+        return train(students, featuresPerSplit, Integer.MAX_VALUE, 2, true, random);
+    }
+
+    public static DecisionTree train(List<Student> students, int featuresPerSplit,
+            int maxDepth, int minSamplesSplit, boolean includeStress, Random random) {
+        return train(students, featuresPerSplit, maxDepth, minSamplesSplit, includeStress,
+                new double[]{1, 1, 1}, random);
+    }
+
+    public static DecisionTree train(List<Student> students, int featuresPerSplit,
+            int maxDepth, int minSamplesSplit, boolean includeStress, double[] classWeights, Random random) {
+        return train(students, featuresPerSplit, maxDepth, minSamplesSplit, includeStress, classWeights, 1, random);
+    }
+
+    public static DecisionTree train(List<Student> students, int featuresPerSplit,
+            int maxDepth, int minSamplesSplit, boolean includeStress, double[] classWeights,
+            int minSamplesLeaf, Random random) {
+        if (minSamplesLeaf < 1) throw new IllegalArgumentException("Minimum leaf size must be at least 1.");
         if (students.isEmpty()) {
             throw new IllegalArgumentException("Training requires at least one student.");
         }
-        if (featuresPerSplit < 1 || featuresPerSplit > FEATURES.size()) {
-            throw new IllegalArgumentException("Choose between 1 and 6 features per split.");
+        List<String> availableFeatures = includeStress ? FEATURES : FEATURES.subList(0, 5);
+        if (featuresPerSplit < 1 || featuresPerSplit > availableFeatures.size()) {
+            throw new IllegalArgumentException("Invalid number of features per split.");
+        }
+        if (maxDepth < 0 || minSamplesSplit < 2) {
+            throw new IllegalArgumentException("Depth must be nonnegative and minimum split size at least 2.");
+        }
+        if (classWeights == null || classWeights.length != BANDS.length) {
+            throw new IllegalArgumentException("Expected weights for Low, Medium and High.");
+        }
+        for (double weight : classWeights) {
+            if (!Double.isFinite(weight) || weight <= 0) {
+                throw new IllegalArgumentException("Class weights must be finite and positive.");
+            }
         }
 
-        Node root = buildTree(students, featuresPerSplit, random);
+        Node root = buildTree(students, featuresPerSplit, random, availableFeatures,
+                0, maxDepth, minSamplesSplit, classWeights.clone(), minSamplesLeaf);
         return new DecisionTree(root);
     }
 
@@ -53,7 +84,8 @@ public class DecisionTree implements java.io.Serializable {
         return node.band;
     }
 
-    private static Node buildTree(List<Student> students, int featuresPerSplit, Random random) {
+    private static Node buildTree(List<Student> students, int featuresPerSplit, Random random,
+            List<String> availableFeatures, int depth, int maxDepth, int minSamplesSplit, double[] weights, int minSamplesLeaf) {
         int[] counts = new int[BANDS.length];
 
         for (Student student : students) {
@@ -62,23 +94,24 @@ public class DecisionTree implements java.io.Serializable {
 
         int majority = 0;
         for (int i = 1; i < counts.length; i++) {
-            if (counts[i] > counts[majority]) {
+            if (counts[i] * weights[i] > counts[majority] * weights[majority]) {
                 majority = i;
             }
         }
 
-        if (counts[majority] == students.size()) {
+        if (counts[majority] == students.size() || depth >= maxDepth
+                || students.size() < minSamplesSplit) {
             return new Node(BANDS[majority]);
         }
 
-        List<String> features = FEATURES;
-        if (featuresPerSplit < FEATURES.size()) {
-            features = new ArrayList<>(FEATURES);
+        List<String> features = availableFeatures;
+        if (featuresPerSplit < availableFeatures.size()) {
+            features = new ArrayList<>(availableFeatures);
             Collections.shuffle(features, random);
             features = features.subList(0, featuresPerSplit);
         }
 
-        Split split = findBestSplit(students, features, counts);
+        Split split = findBestSplit(students, features, counts, weights, minSamplesLeaf);
         if (split == null) {
             return new Node(BANDS[majority]);
         }
@@ -94,16 +127,19 @@ public class DecisionTree implements java.io.Serializable {
             }
         }
 
-        Node leftChild = buildTree(left, featuresPerSplit, random);
-        Node rightChild = buildTree(right, featuresPerSplit, random);
+        Node leftChild = buildTree(left, featuresPerSplit, random, availableFeatures,
+                depth + 1, maxDepth, minSamplesSplit, weights, minSamplesLeaf);
+        Node rightChild = buildTree(right, featuresPerSplit, random, availableFeatures,
+                depth + 1, maxDepth, minSamplesSplit, weights, minSamplesLeaf);
 
         return new Node(split.feature, split.threshold, leftChild, rightChild);
     }
 
     private static Split findBestSplit(
-            List<Student> students, List<String> features, int[] counts) {
+            List<Student> students, List<String> features, int[] counts, double[] weights, int minSamplesLeaf) {
         int size = students.size();
-        double bestScore = gini(counts, size);
+        double totalWeight = weightedTotal(counts, weights);
+        double bestScore = gini(counts, totalWeight, weights);
         Split bestSplit = null;
 
         for (String feature : features) {
@@ -125,14 +161,14 @@ public class DecisionTree implements java.io.Serializable {
                 double nextValue = featureValue(sorted.get(i + 1), feature);
 
                 // Equal feature values must go to the same branch.
-                if (threshold == nextValue) {
+                if (threshold == nextValue || i + 1 < minSamplesLeaf || size - i - 1 < minSamplesLeaf) {
                     continue;
                 }
 
-                int leftSize = i + 1;
-                int rightSize = size - leftSize;
-                double score = (leftSize * gini(leftCounts, leftSize)
-                        + rightSize * gini(rightCounts, rightSize)) / size;
+                double leftWeight = weightedTotal(leftCounts, weights);
+                double rightWeight = weightedTotal(rightCounts, weights);
+                double score = (leftWeight * gini(leftCounts, leftWeight, weights)
+                        + rightWeight * gini(rightCounts, rightWeight, weights)) / totalWeight;
 
                 if (score < bestScore) {
                     bestScore = score;
@@ -144,11 +180,17 @@ public class DecisionTree implements java.io.Serializable {
         return bestSplit;
     }
 
-    private static double gini(int[] counts, int size) {
+    private static double weightedTotal(int[] counts, double[] weights) {
+        double total = 0;
+        for (int i = 0; i < counts.length; i++) total += counts[i] * weights[i];
+        return total;
+    }
+
+    private static double gini(int[] counts, double totalWeight, double[] weights) {
         double score = 1.0;
 
-        for (int count : counts) {
-            double fraction = (double) count / size;
+        for (int i = 0; i < counts.length; i++) {
+            double fraction = counts[i] * weights[i] / totalWeight;
             score -= fraction * fraction;
         }
 

@@ -51,7 +51,8 @@ function foundData() {
         originalPlan: [9, 1, 7, 3, 4],
         refinedPlan: [7.5, 2, 7.5, 3, 4],
         originalAdjustment: 2.4495,
-        refinedAdjustment: 0.7071
+        refinedAdjustment: 0.7071,
+        gaps: { studyHours: [7, 9, 2], sleepHours: [7.5, 7, -0.5] }
     };
 }
 
@@ -59,23 +60,28 @@ test("Refined view: heading, target hours, distances and graph", () => {
     const container = createElement("section");
     context.displayRefinedPlan(container, foundData());
 
-    const [heading, intro, list, change, chart] = container.children;
+    const [heading, intro, highlight, details] = container.children;
+    const [summary, list, change, chart] = details.children;
 
-    assert.equal(heading.textContent, "Refined Plan");
+    assert.equal(heading.textContent, "Your suggested routine");
+    assert.ok(highlight.textContent.includes("Study goes from 7 to 7.5"));
+    assert.equal(details.tagName, "details");
+    assert.equal(summary.tagName, "summary");
     assert.equal(list.children.length, 5);
-    assert.equal(list.children[0].textContent, "Study: 7.50 hours per day");
-    assert.equal(list.children[2].textContent, "Sleep: 7.50 hours per day");
-    assert.ok(change.textContent.includes("original plan 2.45 hours"));
+    assert.equal(list.children[0].textContent, "Study: 7.5 hours per day");
+    assert.equal(list.children[2].textContent, "Sleep: 7.5 hours per day");
+    assert.ok(change.textContent.includes("original plan (peer average) 2.45 hours"));
     assert.ok(change.textContent.includes("refined plan 0.71 hours"));
     assert.ok(chart.innerHTML.includes("Original Plan vs Refined Plan"));
 });
 
 test("Refined view: no better plan found", () => {
     const container = createElement("section");
-    context.displayRefinedPlan(container, { found: false, originalPlan: [9, 1, 7, 3, 4] });
+    context.displayRefinedPlan(container, { found: false, targetBand: "High" });
 
     assert.equal(container.children.length, 2);
-    assert.ok(container.children[1].textContent.startsWith("No improved recommendation found"));
+    assert.ok(container.children[1].textContent.includes("couldn't find a plan"));
+    assert.ok(container.children[1].textContent.includes("reach the High band"));
 });
 
 test("Refined view: showing a new result replaces the old one", () => {
@@ -107,7 +113,7 @@ test("TC31: Refined view: graph gets the original plan first and the refined pla
     const container = createElement("section");
     context.displayRefinedPlan(container, foundData());
 
-    const chart = container.children[4];
+    const chart = container.children.at(-1).children.at(-1);
     const expected = context.buildRefinedPlanChart([9, 1, 7, 3, 4], [7.5, 2, 7.5, 3, 4]);
     assert.equal(chart.innerHTML, expected);
 });

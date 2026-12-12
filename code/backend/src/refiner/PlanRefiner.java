@@ -1,6 +1,7 @@
 package refiner;
 
 import java.util.ArrayList;
+import java.util.List;
 import records.Student;
 
 // Spec F (FR-3): look for a smaller change than the original plan that the forest
@@ -13,7 +14,6 @@ public class PlanRefiner {
     private final Student closestPeer;
     private final double[] originalPlan;
     private final BandPredictor predictor;
-    private final double[] factors = {0, 0.25, 0.5, 0.75, 1};
 
     private double[] refinedPlan;
     private double originalAdjustment;
@@ -59,12 +59,68 @@ public class PlanRefiner {
         return refinedPlan != null;
     }
 
+    // The app compares the peer average and plans based on each of the ten peers.
+    // The average is one option, not a limit on how much a useful plan can change.
+    public static double[] findPlan(Student user, List<Student> peers, String targetBand,
+            double[] originalPlan, BandPredictor predictor) {
+        List<double[]> candidates = new ArrayList<>();
+        candidates.add(originalPlan);
+        for (Student peer : peers) {
+            candidates.addAll(generateCandidates(user, peer));
+        }
+
+        double[] current = habitsOf(user);
+        double[] bestPlan = null;
+        double bestAdjustment = Double.POSITIVE_INFINITY;
+        for (double[] candidate : candidates) {
+            double[] plan = roundToDisplayHours(candidate);
+            if (plan == null) {
+                continue;
+            }
+            double adjustment = calculateAdjustment(plan, current);
+            if (adjustment >= bestAdjustment) {
+                continue;
+            }
+            Student changed = new Student(plan[0], plan[1], plan[2],
+                    plan[3], plan[4], user.stressLevel, null);
+            if (targetBand.equals(predictor.predict(changed))) {
+                bestPlan = plan;
+                bestAdjustment = adjustment;
+            }
+        }
+        return bestPlan;
+    }
+
+    // Add up hundredths of an hour as whole numbers so the 24-hour check is exact.
+    private static double[] roundToDisplayHours(double[] candidate) {
+        double[] plan = new double[5];
+        long total = 0;
+        for (int i = 0; i < plan.length; i++) {
+            double hours = candidate[i];
+            if (!Double.isFinite(hours) || hours < 0 || hours > 24) {
+                return null;
+            }
+            long hundredths = Math.round(hours * 100);
+            total += hundredths;
+            plan[i] = hundredths / 100.0;
+        }
+        if (total > 2400) {
+            return null;
+        }
+        return plan;
+    }
+
     // For each habit: v = s + f(u - s) with f = 0, 0.25, 0.5, 0.75, 1.
     // Then every combination of one value per habit, without duplicates.
     public ArrayList<double[]> generateCandidates() {
+        return generateCandidates(user, closestPeer);
+    }
+
+    private static ArrayList<double[]> generateCandidates(Student user, Student closestPeer) {
         double[] u = habitsOf(user);
         double[] s = habitsOf(closestPeer);
 
+        double[] factors = {0, 0.25, 0.5, 0.75, 1};
         ArrayList<ArrayList<Double>> values = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
             ArrayList<Double> habitValues = new ArrayList<>();
@@ -106,10 +162,14 @@ public class PlanRefiner {
 
     // Distance in hours between a plan and the user's current habits.
     public double calculateAdjustment(double[] plan) {
-        double[] u = habitsOf(user);
+        return calculateAdjustment(plan, habitsOf(user));
+    }
+
+    public static double calculateAdjustment(double[] plan, double[] current) {
         double sum = 0;
         for (int i = 0; i < 5; i++) {
-            sum += (plan[i] - u[i]) * (plan[i] - u[i]);
+            double difference = plan[i] - current[i];
+            sum += difference * difference;
         }
         return Math.sqrt(sum);
     }

@@ -1,12 +1,17 @@
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
+import static org.junit.jupiter.api.Assertions.*;
 import recommendation.Recommendation;
 import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.Arrays;
-import java.util.Objects;
 
 public class RecommendationTest {
 
-    public static void main(String[] args) {
+    private final java.util.ArrayList<DynamicTest> cases = new java.util.ArrayList<>();
+
+    @TestFactory
+    java.util.List<DynamicTest> cases() {
 
         Map<String, double[]> gaps = createGaps();
 
@@ -95,8 +100,7 @@ public class RecommendationTest {
         expectError("UT-E12: Invalid gap array",
             () -> Recommendation.getOriginalPlan(invalid));
 
-        System.out.println(
-            "All 12 recommendation unit tests passed.");
+        return cases;
     }
 
     static Map<String, double[]> createGaps() {
@@ -112,28 +116,17 @@ public class RecommendationTest {
         return gaps;
     }
 
-    static void check(String name, Object expected,
-                      Object actual) {
-
-        if (!Objects.equals(expected, actual)) {
-            throw new AssertionError(name
-                + ": Expected " + expected
-                + ", but got " + actual);
-        }
-
-        System.out.println("PASS: " + name);
+    private void check(String name, Object expected, Object actual) {
+        cases.add(DynamicTest.dynamicTest(name, () -> {
+            if (expected instanceof double[] expectedHours && actual instanceof double[] actualHours) {
+                assertArrayEquals(expectedHours, actualHours);
+            } else {
+                assertEquals(expected, actual);
+            }
+        }));
     }
 
-    static void expectError(String name, Runnable test) {
-
-        try {
-            test.run();
-        } catch (IllegalArgumentException e) {
-            System.out.println("PASS: " + name);
-            return;
-        }
-
-        throw new AssertionError(
-            name + ": Expected IllegalArgumentException");
+    private void expectError(String name, Runnable action) {
+        cases.add(DynamicTest.dynamicTest(name, () -> assertThrows(IllegalArgumentException.class, action::run)));
     }
 }

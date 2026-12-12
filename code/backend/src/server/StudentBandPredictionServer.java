@@ -16,10 +16,10 @@ import records.Student;
 import dataset.StudentDataset;
 import recommendation.RecommendationService;
 import recommendation.RecommendationService.Result;
+import refiner.BandPredictor;
+import refiner.PlanRefiner;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 import java.util.Scanner;
 import java.util.StringJoiner;
 import tree.RandomForest;
@@ -38,25 +38,42 @@ public class StudentBandPredictionServer {
 
         List<Student> peers = loadRecommendationPeers();
 
-        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 8080), 0);
+        HttpServer server = createServer(new InetSocketAddress("127.0.0.1", 8080),
+                forest::predict, peers, SUBMISSIONS_FILE);
+        server.start();
+        System.out.println("Open http://127.0.0.1:8080");
+    }
 
-        server.createContext("/api/predict", exchange -> predict(exchange, forest, peers));
+    static HttpServer createServer(InetSocketAddress address, BandPredictor predictor,
+            List<Student> peers, Path submissionsFile) throws IOException {
+        HttpServer server = HttpServer.create(address, 0);
+        server.createContext("/api/predict", exchange -> predict(exchange, predictor, peers, submissionsFile));
         server.createContext("/recommendation-chart.js", exchange ->
                 sendFile(exchange, FRONTEND_FOLDER.resolve("recommendation-chart.js"),
                         "text/javascript"));
         server.createContext("/recommendation-view.js", exchange ->
                 sendFile(exchange, FRONTEND_FOLDER.resolve("recommendation-view.js"),
                         "text/javascript"));
+        server.createContext("/refined-plan-chart.js", exchange ->
+                sendFile(exchange, FRONTEND_FOLDER.resolve("refined-plan-chart.js"),
+                        "text/javascript"));
+        server.createContext("/refined-plan-view.js", exchange ->
+                sendFile(exchange, FRONTEND_FOLDER.resolve("refined-plan-view.js"),
+                        "text/javascript"));
         server.createContext("/app.js", exchange ->
                 sendFile(exchange, FRONTEND_FOLDER.resolve("app.js"), "text/javascript"));
+        server.createContext("/style.css", exchange ->
+                sendFile(exchange, FRONTEND_FOLDER.resolve("style.css"), "text/css"));
+        server.createContext("/study-desk.svg", exchange ->
+                sendFile(exchange, FRONTEND_FOLDER.resolve("study-desk.svg"), "image/svg+xml"));
         server.createContext("/", exchange ->
                 sendFile(exchange, FRONTEND_FOLDER.resolve("index.html"), "text/html"));
 
-        server.start();
-        System.out.println("Open http://127.0.0.1:8080");
+        return server;
     }
 
-    private static void predict(HttpExchange exchange, RandomForest forest, List<Student> peers) throws IOException {
+    private static void predict(HttpExchange exchange, BandPredictor predictor, List<Student> peers,
+            Path submissionsFile) throws IOException {
         if (!"POST".equals(exchange.getRequestMethod())) {
             exchange.getResponseHeaders().set("Allow", "POST");
             send(exchange, 405, "text/plain", "Use POST to submit a prediction.");
@@ -77,45 +94,34 @@ public class StudentBandPredictionServer {
             return;
         }
 
-        String band = forest.predict(student);
-        double[] habits = {
-            student.studyHours,
-            student.extracurricularHours,
-            student.sleepHours,
-            student.socialHours,
-            student.physicalActivityHours
-        };
+        String band = predictor.predict(student);
+        double[] habits = habitsOf(student);
         Result recommendation = RecommendationService.generate(
                 habits, band, peers);
+        double[] refinedPlan = null;
+        if (recommendation.peerCount() > 0) {
+            refinedPlan = PlanRefiner.findPlan(student, recommendation.peers(), recommendation.targetBand(),
+                    recommendation.originalPlan(), predictor);
+        }
 
         try {
-            saveSubmission(student, band);
+            saveSubmission(student, band, submissionsFile);
         } catch (IOException error) {
             System.err.println("Could not save submission: " + error.getMessage());
             send(exchange, 500, "text/plain", "Could not save your answers. Please try again.");
             return;
         }
 
-        send(exchange, 200, "application/json", toJson(recommendation));
+        send(exchange, 200, "application/json", toJson(recommendation, refinedPlan, habits));
     }
 
     private static List<Student> loadRecommendationPeers() throws IOException {
-        List<Student> students;
-        try (Scanner input = new Scanner(
-                Path.of("code/model/data/student_lifestyle_dataset.csv"))) {
-            students = new StudentDataset(input).getStudents();
+        try (Scanner input = new Scanner(Path.of("code/model/training-students.csv"))) {
+            return new StudentDataset(input).getStudents();
         }
-        if (students.size() < 2) {
-            throw new IllegalArgumentException("Need at least two dataset records.");
-        }
-
-        // Match TrainModel's seed and split; keep held-out records out of the pool.
-        Collections.shuffle(students, new Random(42));
-        int splitIndex = (int) (students.size() * 0.80);
-        return List.copyOf(students.subList(0, splitIndex));
     }
 
-    private static String toJson(Result result) {
+    private static String toJson(Result result, double[] refinedPlan, double[] habits) {
 
         StringJoiner gaps = new StringJoiner(",", "{", "}");
 
@@ -130,10 +136,31 @@ public class StudentBandPredictionServer {
             + "\"predictedBand\":" + quote(result.predictedBand()) + ","
             + "\"targetBand\":" + quote(result.targetBand()) + ","
             + "\"peerCount\":" + result.peerCount() + ","
+            + "\"peers\":" + peerListJson(result.peers()) + ","
             + "\"recommendation\":" + quote(result.recommendation()) + ","
             + "\"gaps\":" + gaps + ","
-            + "\"originalPlan\":" + Arrays.toString(result.originalPlan())
+            + "\"originalPlan\":" + Arrays.toString(result.originalPlan()) + ","
+            + "\"found\":" + (refinedPlan != null) + ","
+            + "\"refinedPlan\":" + Arrays.toString(refinedPlan)
+            + (refinedPlan == null ? "" :
+                ",\"originalAdjustment\":" + PlanRefiner.calculateAdjustment(result.originalPlan(), habits) +
+                ",\"refinedAdjustment\":" + PlanRefiner.calculateAdjustment(refinedPlan, habits))
             + "}";
+    }
+
+    private static String peerListJson(List<Student> peers) {
+        StringJoiner rows = new StringJoiner(",", "[", "]");
+        for (int i = 0; i < peers.size(); i++) {
+            Student peer = peers.get(i);
+            rows.add("{\"band\":" + quote(peer.band) + ",\"hours\":" + Arrays.toString(habitsOf(peer))
+                    + ",\"stressLevel\":" + peer.stressLevel + "}");
+        }
+        return rows.toString();
+    }
+
+    private static double[] habitsOf(Student student) {
+        return new double[] {student.studyHours, student.extracurricularHours,
+            student.sleepHours, student.socialHours, student.physicalActivityHours};
     }
 
     private static String quote(String value) {
@@ -177,52 +204,21 @@ public class StudentBandPredictionServer {
             }
         }
 
-        double study = readHours(fields, "studyHours");
-        double extracurricular = readHours(fields, "extracurricularHours");
-        double sleep = readHours(fields, "sleepHours");
-        double social = readHours(fields, "socialHours");
-        double physical = readHours(fields, "physicalActivityHours");
-
-        double totalHours = study + extracurricular + sleep + social + physical;
-        if (totalHours - 24 > 1e-12) {
-            throw new IllegalArgumentException("Your five activities must add up to 24 hours or less.");
-        }
-
-        String stress = fields.getOrDefault("stressLevel", "");
-        if (!stress.equals("0") && !stress.equals("1") && !stress.equals("2")) {
-            throw new IllegalArgumentException("Select a valid stress level.");
-        }
-
-        return new Student(study, extracurricular, sleep, social, physical,
-                Integer.parseInt(stress), null);
+        return InputValidator.validate(fields);
     }
 
-    private static double readHours(Map<String, String> fields, String name) {
-        double hours;
-        try {
-            hours = Double.parseDouble(fields.getOrDefault(name, ""));
-        } catch (NumberFormatException error) {
-            throw new IllegalArgumentException("Enter a number for each activity.");
-        }
-
-        if (!Double.isFinite(hours) || hours < 0 || hours > 24) {
-            throw new IllegalArgumentException("Each activity must be between 0 and 24 hours.");
-        }
-
-        return hours;
-    }
-
-    private static synchronized void saveSubmission(Student student, String band) throws IOException {
+    private static synchronized void saveSubmission(Student student, String band, Path submissionsFile)
+            throws IOException {
         String row = student.studyHours + "," + student.extracurricularHours + ","
                 + student.sleepHours + "," + student.socialHours + ","
                 + student.physicalActivityHours + "," + student.stressLevel + "," + band + "\n";
 
-        if (!Files.exists(SUBMISSIONS_FILE) || Files.size(SUBMISSIONS_FILE) == 0) {
+        if (!Files.exists(submissionsFile) || Files.size(submissionsFile) == 0) {
             row = "studyHours,extracurricularHours,sleepHours,socialHours,"
                     + "physicalActivityHours,stressLevel,predictedBand\n" + row;
         }
 
-        Files.writeString(SUBMISSIONS_FILE, row, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        Files.writeString(submissionsFile, row, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
     private static void sendFile(HttpExchange exchange, Path file, String contentType)

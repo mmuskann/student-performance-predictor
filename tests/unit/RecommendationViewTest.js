@@ -162,4 +162,25 @@ test("UT-V12: Missing recommendation text", () => {
     assert.throws(() => display(container, data));
 });
 
-console.log("All 12 recommendation view tests passed.");
+test("UT-V13: Peer rows keep the order and hours sent by the server", () => {
+    const data = createData();
+    data.peers = [
+        {band: "Medium", hours: [6, 2, 7, 3, 2]},
+        {band: "Medium", hours: [6, 2, 9, 3, 2]}
+    ];
+    display(container, data, true);
+    const table = container.children.at(-1).children[0];
+    const rows = table.children[2].children;
+    assert.deepEqual(rows.map(row => row.children.map(cell => cell.textContent)), [
+        ["Peer 1", "Medium", "6", "2", "7", "3", "2"],
+        ["Peer 2", "Medium", "6", "2", "9", "3", "2"]
+    ]);
+});
+
+test("UT-V14: A mismatched peer count is reported", () => {
+    const data = createData();
+    data.peers = [];
+    assert.throws(() => display(container, data, true), /incomplete peer list/);
+});
+
+console.log("All 14 recommendation view tests passed.");

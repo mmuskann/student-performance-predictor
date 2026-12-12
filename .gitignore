@@ -1,3 +1,5 @@
 /build
+/code/backend/out/
+/code/model/user-submissions.csv
 junit.jar
 .DS_Store

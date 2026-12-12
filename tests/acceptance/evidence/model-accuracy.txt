@@ -1,0 +1,9 @@
+Verified 1,900 training IDs and 100 separate held-out IDs.
+Accuracy: 64/100 (64.0%)
+Actual band | Predicted Low | Predicted Medium | Predicted High | Correct in band
+Low | 26 | 7 | 0 | 26/33
+Medium | 14 | 29 | 7 | 29/50
+High | 1 | 7 | 9 | 9/17
+Balanced accuracy (average correct rate across the three bands): 63.2%
+Always guessing the most common test band: 50/100 (50.0%)
+AT-01 FAIL: expected at least 70 correct predictions, got 64.
