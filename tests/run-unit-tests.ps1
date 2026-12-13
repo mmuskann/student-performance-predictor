@@ -15,6 +15,10 @@ if ($JdkBin) {
 Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
     $classes = (New-Item -ItemType Directory -Force 'build/unit-tests').FullName
+    # Clear compiled tests that may have been renamed or deleted since the last run.
+    Get-ChildItem -LiteralPath $classes -Recurse -File -Filter '*.class' | ForEach-Object {
+        Remove-Item -LiteralPath $_.FullName -ErrorAction Stop
+    }
     $source = (Get-ChildItem 'code/backend/src' -Recurse -Filter '*.java').FullName
     $tests = (Get-ChildItem 'tests/unit' -Filter '*.java').FullName
     & $compiler -cp $JUnitJar -d $classes $source $tests

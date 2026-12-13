@@ -121,21 +121,10 @@ summary:hover { color: #fff0c6; }
 #recommendation-result { padding: 8px 0 20px; }
 #recommendation-result h3 { font-size: 22px; margin-bottom: 5px; }
 #recommendation-result p { color: var(--muted); margin: 5px 0; }
-.result-chart { background: #f7fbff; border-radius: 10px; }
 .result-card:empty { display: none; }
 .result-card p { margin: 10px 0; }
 .result-card ul { padding-left: 20px; }
 .result-card li { padding: 3px 0; }
-.peer-table-wrapper, .result-chart { overflow-x: auto; }
-.result-chart { margin-top: 15px; }
-.result-chart svg { display: block; min-width: 530px; }
-.result-chart rect[fill="#2563eb"] { fill: #347292; }
-.result-chart rect[fill="#16a34a"] { fill: #c49937; }
-table { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
-caption { text-align: left; font-weight: 650; margin-block: 14px 8px; }
-th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--line); }
-thead { background: #3a5267; }
-tbody tr:nth-child(even) { background: #2e4459; }
 dialog { max-width: min(490px, 91vw); max-height: 85vh; padding: 26px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: #293c50; }
 dialog::backdrop { background: #192f4399; }
 .dialog-top { display: flex; align-items: center; justify-content: space-between; }

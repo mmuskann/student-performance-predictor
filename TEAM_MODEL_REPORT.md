@@ -16,9 +16,9 @@ We also looked at a separate synthetic dataset with 100,000 rows. It had no matc
 
 ## What we ran this time
 
-We started a fresh copy at the original Git commit `0a994dc`. We set Low below 3.0, Medium from 3.0 to below 3.4, and High at 3.4 or above. We kept the weight at 0.5. The old code built 25 trees. Assignment 3 calls for **100 trees, each at most 5 levels deep**. We used those settings and stopped splitting groups smaller than 10. We used the five daily habits as inputs. We used GPA only to assign the correct band.
+For the final model, we set Low below 3.0, Medium from 3.0 to below 3.4, and High at 3.4 or above. We kept the weight at 0.5. We built **100 trees, each at most 5 levels deep**, as planned in Assignment 3. Each split considered two of the five habits, and we stopped splitting groups smaller than 10. We used the five daily habits as inputs and GPA to assign the correct band.
 
-We also fixed the cleaning step from the paper. We skip a row if its GPA or any of its five habits is blank. All 2,000 rows in this file had those values. We checked the code with a missing habit, a missing GPA and a complete row. We saved the training rows with their band so the app can use the same students for peer comparisons.
+We skip a row if its GPA or any of its five habits is blank. All 2,000 rows in this file had those values. We checked the cleaning code with a missing habit, a missing GPA, and a complete row.
 
 We kept the original 1,600. High was the smallest band, so we moved 80% of the available High students into training, about 77% of Low and about 70% of Medium. We picked the test places before checking predictions. Within each band we followed the original shuffled order (seed 42).
 
@@ -28,6 +28,8 @@ We kept the original 1,600. High was the smallest band, so we moved 80% of the a
 | Medium | 739 | 169 | 119 | 858 | 50 | 29 |
 | High | 295 | 85 | 68 | 363 | 17 | 9 |
 | **Total** | **1,600** | **400** | **300** | **1,900** | **100** | **64** |
+
+We reran training from the original CSV in a separate folder. Seed 42 reproduced the same saved model and the same training and test files. We verified that all 100 test students were separate from the 1,900 training students.
 
 ## What we can say in the paper
 

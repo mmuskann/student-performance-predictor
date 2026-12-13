@@ -65,7 +65,7 @@ public class ProjectIntegrationChecks {
                 require(get(base + "/app.js").contains("/api/predict"), "Prediction request missing");
                 require(get(base + "/recommendation-view.js").contains("displayPeerComparison"), "Peer comparison script missing");
                 require(get(base + "/refined-plan-view.js").contains("displayRefinedPlan"), "Refiner script missing");
-                require(get(base + "/refined-plan-chart.js").contains("renderRefinedPlanChart"), "Refiner chart missing");
+                require(get(base + "/recommendation-chart.js").contains("renderRecommendationChart"), "Comparison chart missing");
             });
             check("CT-02", "Low prediction returns the 10 closest Medium students", () ->
                     checkPeers(predict(base, LOW, 2).body(), LOW, "Low", "Medium", training));

@@ -1,10 +1,6 @@
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import recommendation.NextBandPeers;
-import recommendation.PerformanceGapAnalysis;
-import recommendation.Recommendation;
+import recommendation.RecommendationService;
 import records.Student;
 import refiner.PlanRefiner;
 import org.junit.jupiter.api.Test;
@@ -19,20 +15,15 @@ public class PlanRefinerComponentTest {
         double[] userHabits = {u.studyHours, u.extracurricularHours, u.sleepHours,
                 u.socialHours, u.physicalActivityHours};
 
-        // FR-2: peers, gaps and the original plan for a Medium user
-        ArrayList<Student> peers = NextBandPeers.findNextBandPeers(
+        var result = RecommendationService.generate(
                 userHabits, "Medium", PlanRefinerTestData.t4().getStudents());
-        LinkedHashMap<String, double[]> gaps = PerformanceGapAnalysis.calculateGaps(userHabits, peers);
-        double[] originalPlan = Recommendation.getOriginalPlan(gaps);
+        assertEquals("High", result.targetBand());
+        assertEquals(101, result.peers().get(0).studentId);
 
-        assertEquals(101, peers.get(0).studentId);   // closest peer is P1
-        assertArrayEquals(new double[] {9.0, 1.0, 7.0, 3.0, 4.0}, originalPlan, 0.0001);
-
-        // FR-3: refine using the closest peer and the original plan
-        PlanRefiner pr = new PlanRefiner(u, peers.get(0), originalPlan,
-                new PlanRefinerTestData.StudyForest());
-        assertTrue(pr.refine());
-        assertArrayEquals(new double[] {7.5, 2.0, 7.5, 3.0, 4.0}, pr.getRefinedPlan(), 0.0001);
-        assertEquals(0.7071, pr.getRefinedAdjustment(), 0.0001);
+        var predictor = new PlanRefinerTestData.StudyForest();
+        double[] plan = PlanRefiner.findPlan(u, result.peers(), result.targetBand(), predictor);
+        assertArrayEquals(new double[] {7.5, 1.75, 7.75, 3.0, 4.0}, plan, 0.0001);
+        assertEquals("High", predictor.predict(new Student(plan[0], plan[1], plan[2],
+                plan[3], plan[4], u.stressLevel, null)));
     }
 }

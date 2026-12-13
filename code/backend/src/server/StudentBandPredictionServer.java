@@ -60,9 +60,6 @@ public class StudentBandPredictionServer {
         server.createContext("/recommendation-view.js", exchange ->
                 sendFile(exchange, FRONTEND_FOLDER.resolve("recommendation-view.js"),
                         "text/javascript"));
-        server.createContext("/refined-plan-chart.js", exchange ->
-                sendFile(exchange, FRONTEND_FOLDER.resolve("refined-plan-chart.js"),
-                        "text/javascript"));
         server.createContext("/refined-plan-view.js", exchange ->
                 sendFile(exchange, FRONTEND_FOLDER.resolve("refined-plan-view.js"),
                         "text/javascript"));
