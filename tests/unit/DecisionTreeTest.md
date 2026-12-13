@@ -2,7 +2,7 @@
 
 [Java test](DecisionTreeTest.java) · JUnit 5
 
-## Test copy
+## Initial Test
 
 The test copy sends values on the threshold to the right branch.
 
@@ -13,7 +13,7 @@ The test copy sends values on the threshold to the right branch.
 | Depth or group limit | No split, predicts Low | No split, predicts Low | PASS |
 | Majority and tie | 2–1 → High, tie → Low | 2–1 → High, tie → Low | PASS |
 | Low-only training | Low | Low | PASS |
-## Working code
+## Test After Fix
 
 | Test case | Expected | Actual | Pass/Fail |
 |---|---|---|---|
@@ -23,4 +23,4 @@ The test copy sends values on the threshold to the right branch.
 | Majority and tie | 2–1 → High, tie → Low | 2–1 → High, tie → Low | PASS |
 | Low-only training | Low | Low | PASS |
 
-**5 passed on the working code.**
+**5 passed after the fix.**

@@ -38,6 +38,7 @@ async function measureNextSubmission(page) {
                 observer.disconnect();
                 requestAnimationFrame(() => requestAnimationFrame(() => {
                     window.acceptanceResult = {
+                        startedAt: start,
                         milliseconds: performance.now() - start,
                         error: error.textContent.trim()
                     };
@@ -51,23 +52,31 @@ async function measureNextSubmission(page) {
 
 async function inspectResult(page) {
     const comparison = page.locator("#recommendation-result");
-    const peers = await comparison.locator('input[type=radio]:visible').count();
+    const peers = await comparison.getByRole("radio", {name: /^Peer \d+$/}).count();
     const hasBars = await comparison.locator(".habit-row:not(.stress-row):visible").count() === 5;
     if (await page.locator("#show-plan").isVisible()) await page.locator("#show-plan").click();
-    const routine = page.locator("#refined-plan-result summary");
-    if (await routine.isVisible()) await routine.click();
+    const routine = page.locator("#refined-plan-result .view-suggestion");
+    if (await routine.isVisible()) {
+        await routine.click();
+        const chart = page.locator(".plan-comparison.chart-in-view");
+        await chart.waitFor();
+        await chart.evaluate(async panel => {
+            const bars = panel.querySelectorAll(".average-chart-bar");
+            await Promise.all([...bars].flatMap(bar => bar.getAnimations().map(animation => animation.finished)));
+        });
+    }
     return page.evaluate(({peers, hasBars}) => {
         const band = document.querySelector("#result").textContent;
         const refinement = document.querySelector("#refined-plan-result");
         const shown = element => Boolean(element && element.getClientRects().length);
-        const planRows = [...refinement.querySelectorAll("li")].filter(shown);
+        const hourBars = [...refinement.querySelectorAll(".plan-chart .average-chart-bar")].filter(shown);
         const targetBand = band === "Low" ? "Medium" : band === "Medium" ? "High" : null;
-        const higherBandPlan = targetBand && planRows.length === 5 && shown(refinement.querySelector("svg")) &&
-            refinement.textContent.includes("reach the " + targetBand + " band");
-        const highestMessage = band === "High" && peers === 0 && !hasBars && planRows.length === 0 &&
+        const higherBandPlan = targetBand && hourBars.length === 10 &&
+            refinement.querySelector(".plan-comparison .new-plan-band").textContent === targetBand;
+        const highestMessage = band === "High" && peers === 10 && hasBars && hourBars.length === 0 &&
             document.querySelector("#band-message").textContent.includes("already in the highest performance band");
         const fallback = Boolean(targetBand && hasBars && peers === 10 &&
-            refinement.textContent.includes("couldn't find a plan"));
+            refinement.querySelector(".plan-coach").classList.contains("coach-unavailable"));
         return {
             band,
             targetBand,
@@ -76,7 +85,7 @@ async function inspectResult(page) {
             fallback,
             complete: Boolean(highestMessage || (higherBandPlan && hasBars && peers === 10))
         };
-    }, {peers: Math.max(0, peers - 1), hasBars});
+    }, {peers, hasBars});
 }
 
 async function main() {
@@ -111,7 +120,12 @@ async function main() {
                 sample.error = pageError || timing.error || (api?.ok() ? null : "Missing or unsuccessful API response");
                 if (!sample.error) {
                     Object.assign(sample, await inspectResult(page));
-                    sample.withinFiveSeconds = sample.complete && timing.milliseconds <= 5000;
+                    if (sample.complete) {
+                        sample.milliseconds = await page.evaluate(() =>
+                            new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() =>
+                                resolve(Math.round((performance.now() - window.acceptanceResult.startedAt) * 10) / 10)))));
+                    }
+                    sample.withinFiveSeconds = sample.complete && sample.milliseconds <= 5000;
                     if (sample.planShown && usabilityCards.filter(card => card.band === sample.band).length < 3) {
                         const result = await api.json();
                         usabilityCards.push({profile, band: sample.band, refinedPlan: result.refinedPlan, gaps: result.gaps});

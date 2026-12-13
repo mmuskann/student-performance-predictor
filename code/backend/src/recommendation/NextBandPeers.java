@@ -43,33 +43,25 @@ public class NextBandPeers {
                     "Unknown band: " + band);
         }
     }
+
     public static ArrayList<Student> findNextBandPeers(
-        double[] userHabits, String predictedBand,
-        List<Student> students) {
-
-    ArrayList<Student> peers = new ArrayList<>();
-
-    String targetBand = nextBand(predictedBand);
-
-    if (targetBand == null) {
-        return peers;
+            double[] userHabits, String predictedBand, List<Student> students) {
+        String targetBand = nextBand(predictedBand);
+        return targetBand == null ? new ArrayList<>() : findClosestPeers(userHabits, targetBand, students);
     }
 
-    for (Student student : students) {
-        if (targetBand.equals(student.band)) {
-            peers.add(student);
+    public static ArrayList<Student> findClosestPeers(
+            double[] userHabits, String band, List<Student> students) {
+        ArrayList<Student> peers = new ArrayList<>();
+        for (Student student : students) {
+            if (band.equals(student.band)) {
+                peers.add(student);
+            }
         }
+
+        peers.sort(Comparator.comparingDouble((Student student) -> calculateDistance(userHabits, student))
+                .thenComparingInt(student -> student.studentId));
+        int limit = Math.min(10, peers.size());
+        return new ArrayList<>(peers.subList(0, limit));
     }
-
-    peers.sort(
-        Comparator.comparingDouble(
-            (Student student) ->
-                calculateDistance(userHabits, student))
-        .thenComparingInt(student -> student.studentId)
-    );
-
-    int limit = Math.min(10, peers.size());
-
-    return new ArrayList<>(peers.subList(0, limit));
-}
 }

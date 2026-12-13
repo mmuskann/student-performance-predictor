@@ -8,6 +8,7 @@ import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
@@ -32,11 +33,15 @@ public class StudentBandPredictionServer {
 
     public static void main(String[] args) throws IOException, ClassNotFoundException {
         RandomForest forest;
+        List<Student> peers;
         try (ObjectInputStream input = new ObjectInputStream(Files.newInputStream(MODEL_FILE))) {
             forest = (RandomForest) input.readObject();
+            peers = loadRecommendationPeers();
+        } catch (NoSuchFileException error) {
+            System.err.println("Missing required file: " + error.getFile() + ". Restore it and run the app again.");
+            System.exit(1);
+            return;
         }
-
-        List<Student> peers = loadRecommendationPeers();
 
         HttpServer server = createServer(new InetSocketAddress("127.0.0.1", 8080),
                 forest::predict, peers, SUBMISSIONS_FILE);
@@ -48,6 +53,7 @@ public class StudentBandPredictionServer {
             List<Student> peers, Path submissionsFile) throws IOException {
         HttpServer server = HttpServer.create(address, 0);
         server.createContext("/api/predict", exchange -> predict(exchange, predictor, peers, submissionsFile));
+        server.createContext("/api/check-plan", exchange -> checkPlan(exchange, predictor));
         server.createContext("/recommendation-chart.js", exchange ->
                 sendFile(exchange, FRONTEND_FOLDER.resolve("recommendation-chart.js"),
                         "text/javascript"));
@@ -74,34 +80,18 @@ public class StudentBandPredictionServer {
 
     private static void predict(HttpExchange exchange, BandPredictor predictor, List<Student> peers,
             Path submissionsFile) throws IOException {
-        if (!"POST".equals(exchange.getRequestMethod())) {
-            exchange.getResponseHeaders().set("Allow", "POST");
-            send(exchange, 405, "text/plain", "Use POST to submit a prediction.");
-            return;
-        }
-
-        Student student;
-        try (var input = exchange.getRequestBody()) {
-            byte[] body = input.readNBytes(4097);
-            if (body.length > 4096) {
-                send(exchange, 413, "text/plain", "The submission is too large.");
-                return;
-            }
-
-            student = readStudent(new String(body, StandardCharsets.UTF_8));
-        } catch (IllegalArgumentException error) {
-            send(exchange, 400, "text/plain", error.getMessage());
+        Student student = readSubmission(exchange);
+        if (student == null) {
             return;
         }
 
         String band = predictor.predict(student);
         double[] habits = habitsOf(student);
-        Result recommendation = RecommendationService.generate(
-                habits, band, peers);
+        Result recommendation = RecommendationService.generate(habits, band, peers);
         double[] refinedPlan = null;
-        if (recommendation.peerCount() > 0) {
+        if (recommendation.targetBand() != null && recommendation.peerCount() > 0) {
             refinedPlan = PlanRefiner.findPlan(student, recommendation.peers(), recommendation.targetBand(),
-                    recommendation.originalPlan(), predictor);
+                    predictor);
         }
 
         try {
@@ -113,6 +103,34 @@ public class StudentBandPredictionServer {
         }
 
         send(exchange, 200, "application/json", toJson(recommendation, refinedPlan, habits));
+    }
+
+    private static void checkPlan(HttpExchange exchange, BandPredictor predictor) throws IOException {
+        Student student = readSubmission(exchange);
+        if (student != null) {
+            send(exchange, 200, "application/json", "{\"predictedBand\":" + quote(predictor.predict(student)) + "}");
+        }
+    }
+
+    private static Student readSubmission(HttpExchange exchange) throws IOException {
+        if (!"POST".equals(exchange.getRequestMethod())) {
+            exchange.getResponseHeaders().set("Allow", "POST");
+            send(exchange, 405, "text/plain", "Use POST to submit a prediction.");
+            return null;
+        }
+
+        try (var input = exchange.getRequestBody()) {
+            byte[] body = input.readNBytes(4097);
+            if (body.length > 4096) {
+                send(exchange, 413, "text/plain", "The submission is too large.");
+                return null;
+            }
+
+            return readStudent(new String(body, StandardCharsets.UTF_8));
+        } catch (IllegalArgumentException error) {
+            send(exchange, 400, "text/plain", error.getMessage());
+            return null;
+        }
     }
 
     private static List<Student> loadRecommendationPeers() throws IOException {

@@ -108,7 +108,7 @@ class Assignment3ComponentTest {
     }
 
     @Test
-    @DisplayName("CT-05: A High prediction returns the highest-band message")
+    @DisplayName("CT-05: A High prediction returns High peers and no higher plan")
     void returnHighMessage() throws Exception {
         var response = submit(7, user -> "High");
         assertEquals(200, response.statusCode());
@@ -116,8 +116,8 @@ class Assignment3ComponentTest {
         assertTrue(result.contains("\"predictedBand\":\"High\""));
         assertTrue(result.contains("\"targetBand\":null"));
         assertTrue(result.contains("already in the highest performance band"));
-        assertTrue(result.contains("\"peerCount\":0"));
-        assertTrue(result.contains("\"gaps\":{}"));
+        assertTrue(result.contains("\"peerCount\":3"));
+        assertTrue(result.contains("\"studyHours\":[7.0, 9.0, 2.0]"));
         assertTrue(result.contains("\"originalPlan\":[]"));
         assertTrue(result.contains("\"refinedPlan\":null"));
     }

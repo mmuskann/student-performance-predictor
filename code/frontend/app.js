@@ -13,17 +13,18 @@ const submitLabel = document.getElementById("submit-label");
 const formTitle = document.getElementById("form-title");
 const compareHint = document.getElementById("compare-hint");
 const comparison = document.getElementById("comparison");
-const guide = document.getElementById("guide");
+const about = document.getElementById("about");
 const workspace = document.getElementById("workspace");
-const switcher = document.getElementById("result-switch");
 const showPeers = document.getElementById("show-peers");
 const showPlan = document.getElementById("show-plan");
 const bandSummary = document.getElementById("band-summary");
+const bandControls = document.getElementById("band-controls");
+const faq = document.getElementById("home-faq");
 const heroIntro = document.getElementById("hero-intro");
 let firstBand = null;
 let submitting = false;
 
-document.getElementById("open-guide").addEventListener("click", () => guide.showModal());
+document.getElementById("open-about").addEventListener("click", () => about.showModal());
 function selectResultView(peersSelected) {
   recommendationContainer.hidden = !peersSelected;
   refinedPlanContainer.hidden = peersSelected;
@@ -76,6 +77,11 @@ form.addEventListener("submit", async (event) => {
     totalHours += input.valueAsNumber;
   }
 
+  if (totalHours === 0) {
+    formError.textContent = "Enter more than 0 hours for at least one activity.";
+    return;
+  }
+
   if (!Number.isFinite(totalHours) || totalHours - 24 > 1e-12) {
     formError.textContent =
       "Your five activities must add up to 24 hours or less.";
@@ -117,15 +123,15 @@ form.addEventListener("submit", async (event) => {
     const hasPeers = data.peerCount > 0;
     if (hasPeers) {
       displayPeerComparison(data, Number(body.get("stressLevel")));
-      displayRefinedPlan(refinedPlanContainer, data);
     }
-    selectResultView(true);
-    recommendationContainer.hidden = !hasPeers;
-    switcher.hidden = !hasPeers;
+    displayRefinedPlan(refinedPlanContainer, data, body);
+    showPeers.hidden = !hasPeers;
+    selectResultView(hasPeers);
     result.textContent = data.predictedBand;
+    bandSummary.dataset.band = data.predictedBand;
     const bandMessage = document.getElementById("band-message");
-    bandMessage.hidden = hasPeers;
-    bandMessage.textContent = hasPeers ? "" : data.recommendation;
+    bandMessage.hidden = hasPeers && data.predictedBand !== "High";
+    bandMessage.textContent = data.recommendation;
     comparison.hidden = firstBand === null;
     if (firstBand !== null) {
       comparison.textContent = "Original routine: " + firstBand + " band. Updated routine: " + data.predictedBand + " band.";
@@ -134,6 +140,8 @@ form.addEventListener("submit", async (event) => {
     }
     form.hidden = true;
     bandSummary.hidden = false;
+    bandControls.hidden = false;
+    faq.hidden = true;
     heroIntro.hidden = true;
     document.querySelector("aside").hidden = true;
     workspace.classList.add("results-mode");
@@ -157,6 +165,8 @@ function openForm() {
   clearRefinedPlan(refinedPlanContainer);
   resultSection.hidden = true;
   bandSummary.hidden = true;
+  bandControls.hidden = true;
+  faq.hidden = false;
   heroIntro.hidden = false;
   document.querySelector("aside").hidden = false;
   workspace.classList.remove("results-mode");

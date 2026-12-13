@@ -35,6 +35,15 @@ class InputValidatorTest {
     }
 
     @Test
+    @DisplayName("Reject a routine with no activity hours")
+    void totalIsZero() {
+        var allZero = Map.of("studyHours", "0", "extracurricularHours", "0",
+                "sleepHours", "0", "socialHours", "0", "physicalActivityHours", "0", "stressLevel", "0");
+        var error = assertThrows(IllegalArgumentException.class, () -> InputValidator.validate(allZero));
+        assertTrue(error.getMessage().contains("at least one activity"));
+    }
+
+    @Test
     @DisplayName("Reject a total just above 24 hours")
     void totalTooHigh() {
         var error = assertThrows(IllegalArgumentException.class, () -> InputValidator.validate(fields("7.1")));

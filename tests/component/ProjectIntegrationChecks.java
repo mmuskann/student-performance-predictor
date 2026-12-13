@@ -91,11 +91,10 @@ public class ProjectIntegrationChecks {
                         "Expected no plan for this case");
                 checkPeers(result, NO_PLAN, "Medium", "High", training);
             });
-            check("CT-06", "High prediction has no target, peers or new plan", () -> {
+            check("CT-06", "High prediction compares with the 10 closest High students", () -> {
                 String result = predict(base, HIGH, 2).body();
-                require(result.contains("\"predictedBand\":\"High\"") && result.contains("\"targetBand\":null")
-                        && result.contains("\"peers\":[]") && result.contains("\"peerCount\":0")
-                        && result.contains("\"refinedPlan\":null"), "Expected no next-band data");
+                checkPeers(result, HIGH, "High", "High", training);
+                require(result.contains("\"refinedPlan\":null"), "Expected no higher-band plan");
             });
             check("CT-07", "An over-24-hour input is rejected", () -> {
                 long bytesBefore = Files.size(testLog);
@@ -185,20 +184,21 @@ public class ProjectIntegrationChecks {
     }
 
     private static void checkPeers(String response, double[] current, String startingBand,
-            String targetBand, List<Student> training) {
+            String comparisonBand, List<Student> training) {
         require(response.contains("\"predictedBand\":\"" + startingBand + "\""), "Unexpected starting band");
-        require(response.contains("\"targetBand\":\"" + targetBand + "\""), "Unexpected target band");
+        String target = startingBand.equals("High") ? "null" : "\"" + comparisonBand + "\"";
+        require(response.contains("\"targetBand\":" + target), "Unexpected target band");
         require(response.contains("\"peerCount\":10"), "Expected a peer count of 10");
         var actual = new ArrayList<double[]>();
         var stressLevels = new ArrayList<Integer>();
         var matches = PEER.matcher(response);
         while (matches.find()) {
-            require(matches.group(1).equals(targetBand), "A peer was in the wrong band");
+            require(matches.group(1).equals(comparisonBand), "A peer was in the wrong band");
             actual.add(readHours(matches.group(2)));
             stressLevels.add(Integer.parseInt(matches.group(3)));
         }
         require(actual.size() == 10, "Expected 10 peer rows, got " + actual.size());
-        var expected = training.stream().filter(student -> student.band.equals(targetBand))
+        var expected = training.stream().filter(student -> student.band.equals(comparisonBand))
                 .sorted(Comparator.comparingDouble((Student student) -> distance(current, student))
                         .thenComparingInt(student -> student.studentId)).limit(10).toList();
         for (int i = 0; i < actual.size(); i++) {

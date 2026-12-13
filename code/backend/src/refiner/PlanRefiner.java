@@ -59,12 +59,10 @@ public class PlanRefiner {
         return refinedPlan != null;
     }
 
-    // The app compares the peer average and plans based on each of the ten peers.
-    // The average is one option, not a limit on how much a useful plan can change.
+    // Start at the user's routine and test changes toward each next-band peer.
     public static double[] findPlan(Student user, List<Student> peers, String targetBand,
-            double[] originalPlan, BandPredictor predictor) {
+            BandPredictor predictor) {
         List<double[]> candidates = new ArrayList<>();
-        candidates.add(originalPlan);
         for (Student peer : peers) {
             candidates.addAll(generateCandidates(user, peer));
         }
@@ -104,13 +102,13 @@ public class PlanRefiner {
             total += hundredths;
             plan[i] = hundredths / 100.0;
         }
-        if (total > 2400) {
+        if (total == 0 || total > 2400) {
             return null;
         }
         return plan;
     }
 
-    // For each habit: v = s + f(u - s) with f = 0, 0.25, 0.5, 0.75, 1.
+    // For each habit, start at the user's hours and move partway toward a peer.
     // Then every combination of one value per habit, without duplicates.
     public ArrayList<double[]> generateCandidates() {
         return generateCandidates(user, closestPeer);
@@ -125,7 +123,7 @@ public class PlanRefiner {
         for (int i = 0; i < 5; i++) {
             ArrayList<Double> habitValues = new ArrayList<>();
             for (double f : factors) {
-                double v = Math.round((s[i] + f * (u[i] - s[i])) * 10000.0) / 10000.0;
+                double v = Math.round((u[i] + f * (s[i] - u[i])) * 10000.0) / 10000.0;
                 if (!habitValues.contains(v)) {
                     habitValues.add(v);
                 }

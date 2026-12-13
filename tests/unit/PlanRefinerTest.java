@@ -141,8 +141,7 @@ public class PlanRefinerTest {
         var user = new records.Student(7, 2, 8, 3, 3, 1, null);
         var first = new records.Student(8, 2, 7, 3, 3, 2, "High");
         var second = new records.Student(9, 2, 6, 3, 3, 2, "High");
-        double[] average = {8.5, 2, 6.5, 3, 3};
-        double[] plan = PlanRefiner.findPlan(user, List.of(first, second), "High", average,
+        double[] plan = PlanRefiner.findPlan(user, List.of(first, second), "High",
                 candidate -> candidate.studyHours >= 9 && candidate.stressLevel == 1 ? "High" : "Medium");
         assertArrayEquals(new double[] {9, 2, 7, 3, 3}, plan, 0.0001);
     }
@@ -151,10 +150,11 @@ public class PlanRefinerTest {
     @DisplayName("Recheck the 24-hour limit and model after rounding")
     void checkTheRoundedPlanAgainstTheHourLimitAndTheModel() {
         var user = new records.Student(7, 2, 8, 3, 4, 1, null);
-        assertNull(PlanRefiner.findPlan(user, List.of(), "High",
-                new double[] {7.125, 2, 7.875, 3, 4}, candidate -> "High"));
-        assertNull(PlanRefiner.findPlan(user, List.of(), "High",
-                new double[] {7.124, 2, 7.876, 3, 4},
+        var first = new records.Student(7.125, 2, 7.875, 3, 4, 1, "High");
+        var second = new records.Student(7.124, 2, 7.876, 3, 4, 1, "High");
+        assertNull(PlanRefiner.findPlan(user, List.of(first), "High",
+                candidate -> candidate.studyHours >= 7.13 && candidate.sleepHours >= 7.88 ? "High" : "Medium"));
+        assertNull(PlanRefiner.findPlan(user, List.of(second), "High",
                 candidate -> candidate.studyHours >= 7.124 ? "High" : "Medium"));
     }
 

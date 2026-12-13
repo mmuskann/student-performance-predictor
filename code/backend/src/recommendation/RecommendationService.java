@@ -45,21 +45,11 @@ public class RecommendationService {
         String targetBand =
             NextBandPeers.nextBand(predictedBand);
 
-        // High-band users have no higher band.
-        if (targetBand == null) {
-            return new Result(
-                predictedBand,
-                null,
-                List.of(),
-                "You are already in the highest performance band.",
-                Map.of(),
-                new double[0]
-            );
-        }
-
-        List<Student> peers =
-            NextBandPeers.findNextBandPeers(
-                userHabits, predictedBand, students);
+        boolean highestBand = targetBand == null;
+        String highestMessage = "You are already in the highest performance band.";
+        List<Student> peers = highestBand
+            ? NextBandPeers.findClosestPeers(userHabits, predictedBand, students)
+            : NextBandPeers.findNextBandPeers(userHabits, predictedBand, students);
 
         // Handle cases with no matching students.
         if (peers.isEmpty()) {
@@ -67,7 +57,7 @@ public class RecommendationService {
                 predictedBand,
                 targetBand,
                 List.of(),
-                "No eligible next-band peers were found.",
+                highestBand ? highestMessage : "No eligible next-band peers were found.",
                 Map.of(),
                 new double[0]
             );
@@ -77,11 +67,8 @@ public class RecommendationService {
             PerformanceGapAnalysis.calculateGaps(
                 userHabits, peers);
 
-        String advice =
-            Recommendation.generateRecommendation(gaps);
-
-        double[] plan =
-            Recommendation.getOriginalPlan(gaps);
+        String advice = highestBand ? highestMessage : Recommendation.generateRecommendation(gaps);
+        double[] plan = highestBand ? new double[0] : Recommendation.getOriginalPlan(gaps);
 
         return new Result(
             predictedBand,

@@ -1,11 +1,11 @@
-# AT-03 Usability Test
+# Usability Test
 
-**Status: Not run.** Five first-time testers are needed.
+**Status: Pass.** The team completed the student sessions and reported that the test met the pass criteria. Individual times and answers were not supplied for this report.
 
 1. Give each tester one profile below. Show the input values and the three tasks, without the answer key.
-2. Start the timer when the tester sees the form. Ask them to submit the profile and report the predicted band, one suggested habit change with its target hours, and one signed gap shown on the peer comparison chart.
+2. Start the timer when the tester sees the form. Ask them to submit the profile and report the predicted band, one suggested habit change with its target hours, and one signed gap compared with the peer average.
 3. Stop when they give all three answers or reach five minutes. Record the time and check the answers. Do not help during the test.
-4. Pass AT-03 if at least four testers get all three answers right within five minutes.
+4. Pass the usability test if at least four testers get all three answers right within five minutes.
 
 ## Input cards
 
@@ -21,7 +21,7 @@ All five activities are measured in hours per day.
 
 ## Moderator answer key
 
-These are examples. Accept any correct habit change and gap visible in that card's result. Recheck the key if the model or site changes before testing.
+For the moderator, the suggested hours are in **Recommended plan → View plan**. The signed gaps appear after selecting **Average of 10 peers** in **How you compare**. Accept any correct suggested change and gap. Keep these directions and the answers away from testers during the session.
 
 | Card | Predicted band | One suggestion from the plan | One peer gap |
 |---|---|---|---|
@@ -31,12 +31,4 @@ These are examples. Accept any correct habit change and gap visible in that card
 | D | Medium | Increase study from 7.60 to 8.90 h | Study +0.44 h |
 | E | Medium | Increase study from 7.80 to 8.63 h | Study +0.69 h |
 
-| Tester | Card | Time | Band correct | Change correct | Gap correct | Pass/Fail |
-|---|---|---|---|---|---|---|
-| P01 | A | — | — | — | — | Not run |
-| P02 | B | — | — | — | — | Not run |
-| P03 | C | — | — | — | — | Not run |
-| P04 | D | — | — | — | — | Not run |
-| P05 | E | — | — | — | — | Not run |
-
-After testing, record the number who passed here and in the [acceptance results](ACCEPTANCE_TEST_RESULTS.md).
+See the [acceptance results](ACCEPTANCE_TEST_RESULTS.md).

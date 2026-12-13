@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172f46">
-  <title>Daybook · Band Predictor</title>
+  <title>RoutineLab · Explore Your GPA Band</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23172f46'/%3E%3Cpath d='M6 9q5-2 10 1 5-3 10-1v14q-6-2-10 1-4-3-10-1z' fill='%23aedeef'/%3E%3Cpath d='M16 10v14' stroke='%23172f46'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script src="recommendation-chart.js" defer></script>
@@ -15,35 +15,43 @@
 </head>
 <body>
   <header class="masthead"><div class="nav-inner">
-    <a class="brand" href="./" aria-label="Daybook home"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg></span>Daybook</a>
+    <a class="brand" href="./" aria-label="RoutineLab home"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg></span>RoutineLab</a>
     <nav aria-label="Main navigation"><a class="active" href="#workspace">Predictor</a>
-    <button id="open-guide" type="button">Model guide <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v2"/></svg></button></nav>
+    <button id="open-about" type="button" aria-haspopup="dialog">About <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v2"/></svg></button></nav>
   </div></header>
   <main class="shell">
     <section class="hero" aria-labelledby="page-title">
-      <div class="hero-copy"><h1 id="page-title">Band <em>predictor</em></h1>
-      <p id="hero-intro">See how your daily habits relate to your GPA band, then explore a routine for the next band.</p>
-      <div id="band-summary" hidden><span id="result-heading" tabindex="-1">Predicted band</span> <strong id="result"></strong><p id="band-message" hidden></p><p id="comparison" hidden></p>
-      <div class="result-actions"><button class="primary" id="edit-answers" type="button">Try different hours <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
-          <button class="secondary" id="start-over" type="button">Start over</button></div></div></div>
+      <div class="hero-copy">
+        <h1 id="page-title">Explore your <em>GPA band</em></h1>
+        <p id="hero-intro">Find your predicted band, compare your habits with similar students, and try a new routine.</p>
+        <div id="band-controls" hidden>
+          <p id="comparison" hidden></p>
+          <div class="result-actions"><button class="primary" id="edit-answers" type="button">Try different hours <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+          <button class="secondary" id="start-over" type="button">Start over</button></div>
+        </div>
+      </div>
       <img class="hero-art" src="study-desk.svg" alt="" width="550" height="260">
+      <div class="band-spotlight band-tone" id="band-summary" hidden>
+        <div id="result-heading" tabindex="-1"><span>Predicted band</span><strong id="result"></strong></div>
+        <p id="band-message" hidden></p>
+      </div>
     </section>
     <div class="layout" id="workspace">
       <div class="main-column">
         <form class="card form-card" id="prediction-form">
           <h2 id="form-title">Your daily routine</h2>
-          <p class="sub" id="form-hint">Enter your hours for a typical day. Use 0 for activities you skip.</p>
+          <p class="sub" id="form-hint">Enter your hours for a typical day. Leave an activity at 0 if you don’t do it.</p>
           <div class="fields">
             <div class="field"><label for="study-hours"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg> Study</label>
-              <div class="input-wrap"><input id="study-hours" name="studyHours" type="number" min="0" max="24" step="any" placeholder="0" required aria-describedby="hours-unit"><span aria-hidden="true">hrs</span></div></div>
+              <div class="input-wrap"><input id="study-hours" name="studyHours" type="number" min="0" max="24" step="any" value="0" required aria-describedby="hours-unit"><span aria-hidden="true">hrs</span></div></div>
             <div class="field"><label for="sleep-hours"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 15.4A8 8 0 0 1 8.6 4.5a8.3 8.3 0 1 0 10.9 10.9Z"/><path d="M16 3v4m-2-2h4"/></svg> Sleep</label>
-              <div class="input-wrap"><input id="sleep-hours" name="sleepHours" type="number" min="0" max="24" step="any" placeholder="0" required aria-describedby="hours-unit"><span aria-hidden="true">hrs</span></div></div>
+              <div class="input-wrap"><input id="sleep-hours" name="sleepHours" type="number" min="0" max="24" step="any" value="0" required aria-describedby="hours-unit"><span aria-hidden="true">hrs</span></div></div>
             <div class="field"><label for="extracurricular-hours"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4c5-3 8 3 14 0v9c-6 3-9-3-14 0"/></svg> Extracurriculars</label>
-              <div class="input-wrap"><input id="extracurricular-hours" name="extracurricularHours" type="number" min="0" max="24" step="any" placeholder="0" required aria-describedby="hours-unit"><span aria-hidden="true">hrs</span></div></div>
+              <div class="input-wrap"><input id="extracurricular-hours" name="extracurricularHours" type="number" min="0" max="24" step="any" value="0" required aria-describedby="hours-unit"><span aria-hidden="true">hrs</span></div></div>
             <div class="field"><label for="social-hours"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m2 2a5 5 0 0 1 3 5"/></svg> Social time</label>
-              <div class="input-wrap"><input id="social-hours" name="socialHours" type="number" min="0" max="24" step="any" placeholder="0" required aria-describedby="hours-unit"><span aria-hidden="true">hrs</span></div></div>
+              <div class="input-wrap"><input id="social-hours" name="socialHours" type="number" min="0" max="24" step="any" value="0" required aria-describedby="hours-unit"><span aria-hidden="true">hrs</span></div></div>
             <div class="field"><label for="physical-activity-hours"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg> Physical activity</label>
-              <div class="input-wrap"><input id="physical-activity-hours" name="physicalActivityHours" type="number" min="0" max="24" step="any" placeholder="0" required aria-describedby="hours-unit"><span aria-hidden="true">hrs</span></div></div>
+              <div class="input-wrap"><input id="physical-activity-hours" name="physicalActivityHours" type="number" min="0" max="24" step="any" value="0" required aria-describedby="hours-unit"><span aria-hidden="true">hrs</span></div></div>
             <div class="field"><label for="stress-level"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg> Stress level</label>
               <select id="stress-level" name="stressLevel" required><option value="" disabled selected>Select level</option>
               <option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></div>
@@ -56,7 +64,7 @@
         <section id="prediction-result" hidden>
           <div class="result-switch" id="result-switch" role="group" aria-label="Result views">
             <button type="button" id="show-peers" aria-controls="recommendation-result" aria-pressed="true">How you compare</button>
-            <button type="button" id="show-plan" aria-controls="refined-plan-result" aria-pressed="false">Refined plan</button>
+            <button type="button" id="show-plan" aria-controls="refined-plan-result" aria-pressed="false">Recommended plan</button>
           </div>
           <section id="recommendation-result" aria-labelledby="compare-heading">
             <h2 class="comparison-heading" id="compare-heading">How you compare</h2>
@@ -75,8 +83,12 @@
               </div>
               <p class="compare-note">Compare your habits with similar students in a higher band to see what changes may help you improve.</p>
             </div>
+            <div class="average-chart-action">
+              <p>See your daily hours side by side with the peer average.</p>
+              <button class="secondary" id="open-average-chart" type="button" aria-haspopup="dialog">View bar chart <span aria-hidden="true">↗</span></button>
+            </div>
           </section>
-          <div class="card result-card" id="refined-plan-result" hidden></div>
+          <section id="refined-plan-result" aria-label="Recommended plan" hidden></section>
         </section>
       </div>
       <aside aria-label="Routine reference">
@@ -89,12 +101,91 @@
         <div><dt><i class="dot medium"></i>Medium</dt><dd>3.0 to below 3.4</dd></div>
         <div><dt><i class="dot high"></i>High</dt><dd>3.4 and above</dd></div></dl></section>
       </aside>
+      <section class="home-faq" id="home-faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Frequently asked questions</h2>
+        <details><summary>What’s a GPA band?</summary><p>A band is a range of GPA scores. Low is below 3.0, Medium is 3.0 to below 3.4, and High starts at 3.4.</p></details>
+        <details><summary>How does the model predict my band?</summary><p>The model learned patterns from student records. It uses your daily hours for studying, sleeping, socializing, physical activity, and extracurriculars. It combines votes from several decision trees to choose a band. Stress is shown in comparisons and stays separate from the prediction.</p></details>
+        <details><summary>How does it pick my 10 closest peers?</summary><p>It compares your five daily hour values with student records in the next band, then picks the 10 routines with the smallest overall difference. If you’re already in High, it looks for similar students in High.</p></details>
+        <details><summary>How does it recommend a plan?</summary><p>It starts with your routine and tries different changes toward the habits of your closest peers. It checks each routine with the same model and looks for the smallest change it tested that reaches the next band.</p></details>
+        <details><summary>Will changing my routine raise my GPA?</summary><p>The app shows how changes affect the model’s prediction. Your real GPA also depends on things the app doesn’t measure, including your course workload and how you study.</p></details>
+      </section>
     </div>
   </main>
-  <dialog id="guide" aria-labelledby="guide-title"><div class="dialog-top"><h2 id="guide-title">Model guide</h2><form method="dialog"><button class="close" aria-label="Close guide">×</button></form></div>
-    <h3>Where your band comes from</h3><p>The model uses hours spent studying, sleeping, socializing, exercising, and doing extracurriculars. We collect stress level separately. It does not affect the prediction.</p>
-    <h3>How to use your result</h3><p>For a Low or Medium prediction, compare your routine with the 10 closest students in the next GPA band. When the model finds a routine it predicts in that band, you’ll see a refined plan. You can also try your own changes.</p>
-    <h3>How accurate is it?</h3><p>The current model predicted the correct band for 64 of 100 held-out students. Use it to explore routines. A predicted change is no guarantee of a change in your actual GPA.</p>
+  <template id="plan-template">
+    <div class="plan-layout">
+      <section class="card plan-choice plan-coach">
+        <div class="plan-art coach-art" aria-hidden="true"><div class="coach-antenna"></div><div class="coach-bot"><i></i><i></i></div></div>
+        <h2>Plan coach</h2>
+        <p class="coach-message"></p>
+        <button class="primary view-suggestion" type="button">View plan <span aria-hidden="true">↓</span></button>
+      </section>
+      <section class="card plan-choice plan-builder-choice">
+        <div class="plan-art" aria-hidden="true">
+          <div class="builder-art"><i></i><i></i><i></i></div>
+        </div>
+        <h2>Make my own plan</h2>
+        <p class="builder-message"></p>
+        <button class="primary toggle-builder" type="button" aria-expanded="false" aria-controls="plan-builder"><span class="toggle-builder-label">Open sliders</span><span aria-hidden="true">↓</span></button>
+      </section>
+    </div>
+    <section id="plan-builder" class="card plan-builder" aria-labelledby="plan-builder-heading" hidden>
+        <h2 id="plan-builder-heading" tabindex="-1">Build your own plan</h2>
+        <p>Adjust your habits, then check your predicted band.</p>
+        <form class="custom-plan">
+          <div class="plan-sliders"></div>
+          <fieldset class="plan-stress">
+            <legend>Stress level</legend>
+            <div class="stress-options">
+              <label><input type="radio" name="stressLevel" value="0" required><span>Low</span></label>
+              <label><input type="radio" name="stressLevel" value="1"><span>Medium</span></label>
+              <label><input type="radio" name="stressLevel" value="2"><span>High</span></label>
+            </div>
+          </fieldset>
+          <p class="plan-total"></p>
+          <div class="plan-actions">
+            <button class="primary" type="submit">Check plan</button>
+            <button class="secondary reset-sliders" type="button">Reset sliders</button>
+          </div>
+          <p class="plan-status" role="status"></p>
+          <div class="custom-result" hidden>
+            <div class="band-journey compact">
+              <div class="band-tone"><span>Current band</span><strong class="current-plan-band"></strong></div>
+              <span class="band-arrow" aria-hidden="true">→</span>
+              <div class="band-tone"><span>New prediction</span><strong class="new-plan-band"></strong></div>
+            </div>
+            <button class="primary view-custom-plan" type="button" disabled>View new plan <span aria-hidden="true">↓</span></button>
+          </div>
+        </form>
+    </section>
+    <section class="card plan-comparison" aria-label="Plan comparison" hidden>
+      <h2 tabindex="-1"></h2>
+      <div class="band-journey">
+        <div class="band-tone"><span>Current band</span><strong class="current-plan-band"></strong></div>
+        <span class="band-arrow" aria-hidden="true">→</span>
+        <div class="band-tone"><span>Plan prediction</span><strong class="new-plan-band"></strong></div>
+      </div>
+      <p class="plan-band-summary">Daily hours for each habit, with the change shown below each pair.</p>
+      <div class="plan-chart" tabindex="0" role="region" aria-label="Plan comparison in hours per day"></div>
+      <p class="plan-stress-summary"></p>
+    </section>
+  </template>
+  <dialog id="average-chart-dialog" aria-labelledby="average-chart-heading">
+    <div class="dialog-top">
+      <h2 id="average-chart-heading">My habits vs. the peer average</h2>
+      <form method="dialog"><button class="close" aria-label="Close bar chart" autofocus>×</button></form>
+    </div>
+    <div id="average-chart-plot" tabindex="0" role="region" aria-label="Daily habit bar chart"></div>
+    <p id="average-chart-stress"></p>
+  </dialog>
+  <dialog id="about" aria-labelledby="about-title">
+    <div class="dialog-top"><h2 id="about-title">About RoutineLab</h2><form method="dialog"><button class="close" aria-label="Close About">×</button></form></div>
+    <p>RoutineLab lets you see what GPA band the model predicts for your routine and explore how changes might affect that prediction.</p>
+    <ol class="about-steps">
+      <li><strong>Get your band.</strong> Enter your daily hours for five activities and pick a stress level. The model uses the hours to predict Low, Medium, or High. You can see stress in the comparisons.</li>
+      <li><strong>Compare with similar students.</strong> Start with your own habits, then select a peer or the group average to see the differences. The app picks the 10 closest routines in the next band, or in High if you’re already there.</li>
+      <li><strong>Try a plan.</strong> The Plan coach starts with your routine and checks changes for one that could move your prediction up. You can also change your own hours and select <strong>Check plan</strong> to see your original and new predictions side by side.</li>
+    </ol>
+    <p>Use the results to explore options for your routine. Your actual GPA depends on more than the habits you enter here.</p>
   </dialog>
 </body>
 </html>

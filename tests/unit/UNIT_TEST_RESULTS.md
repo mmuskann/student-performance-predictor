@@ -2,9 +2,9 @@
 
 **97 passed, 0 failed on the working code.**
 
-We used JUnit 5. Six reports show results for both a modified test copy and the working code.
+We used JUnit 5. Six reports include both an Initial Test and a Test After Fix.
 
-| Test file | Working-code result |
+| Test file | Result |
 |---|---|
 | [DecisionTreeTest](DecisionTreeTest.md) | 5 passed |
 | [InputValidatorTest](InputValidatorTest.md) | 6 passed |

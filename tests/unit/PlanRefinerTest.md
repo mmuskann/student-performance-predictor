@@ -4,7 +4,7 @@
 
 Habit order: study, extracurricular, sleep, social, physical activity.
 
-## Test copy
+## Initial Test
 
 Test copy allows plans totaling 24.01 h.
 
@@ -23,7 +23,7 @@ Test copy allows plans totaling 24.01 h.
 | Rounded plan misses hour limit or band | No plan in either case | Returned a 24.01 h plan | FAIL |
 | Same-sized adjustment | No refined plan | No refined plan | PASS |
 | Target never reached | No plan | No plan | PASS |
-## Working code
+## Test After Fix
 
 | Test case | Expected | Actual | Pass/Fail |
 |---|---|---|---|
@@ -41,4 +41,4 @@ Test copy allows plans totaling 24.01 h.
 | Same-sized adjustment | No refined plan | No refined plan | PASS |
 | Target never reached | No plan | No plan | PASS |
 
-**13 passed on the working code.**
+**13 passed after the fix.**

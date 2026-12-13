@@ -30,15 +30,15 @@ student habits are supplied.
 
 ## Test Cases
 
-| Test ID | Scenario | Expected | Actual | Status |
-|---|---|---|---|---|
-| CT-01 | Correct peers selected | IDs 1 and 2 | IDs 1 and 2 | PASS |
-| CT-02 | Performance gap calculations | All five gaps correct | All five gaps correct | PASS |
-| CT-03 | Recommendation output | Correct recommendation text | Correct recommendation text | PASS |
-| CT-04 | Original recommended plan | [6, 2, 8, 3, 2] | [6, 2, 8, 3, 2] | PASS |
-| CT-05 | Medium to High recommendation | Peer ID 3 and correct plan | Peer ID 3 and correct plan | PASS |
-| CT-06 | High-band user | Empty peer list | Empty peer list | PASS |
-| CT-07 | No eligible peers | Empty peer list | Empty peer list | PASS |
+| Scenario | Expected | Actual | Status |
+|---|---|---|---|
+| Correct peers selected | IDs 1 and 2 | IDs 1 and 2 | PASS |
+| Performance gap calculations | All five gaps correct | All five gaps correct | PASS |
+| Recommendation output | Correct recommendation text | Correct recommendation text | PASS |
+| Original recommended plan | [6, 2, 8, 3, 2] | [6, 2, 8, 3, 2] | PASS |
+| Medium to High recommendation | Peer ID 3 and correct plan | Peer ID 3 and correct plan | PASS |
+| High-band user | Empty peer list | Empty peer list | PASS |
+| No eligible peers | Empty peer list | Empty peer list | PASS |
 
 ## Results
 

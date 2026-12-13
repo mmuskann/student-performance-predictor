@@ -1,10 +1,12 @@
-function buildRecommendationChart(gaps) {
+function buildRecommendationChart(gaps, planMode = false) {
+
+    const comparisonLabel = planMode ? "Plan hours" : "Peer average";
 
     const habits = [
         ["studyHours", "Study"],
-        ["extracurricularHours", "Extracurricular"],
         ["sleepHours", "Sleep"],
-        ["socialHours", "Social"],
+        ["socialHours", "Social time"],
+        ["extracurricularHours", "Extracurriculars"],
         ["physicalActivityHours", "Physical activity"]
     ];
 
@@ -48,30 +50,23 @@ function buildRecommendationChart(gaps) {
         hours / maxHours * chartHeight;
 
     let svg = `
-        <svg viewBox="0 0 720 330"
+        <svg viewBox="0 0 720 318"
              width="100%"
              role="img"
-             aria-label="Current and recommended daily habit hours"
-             font-family="Arial, sans-serif"
-             fill="#333">
+             aria-label="Hours per day. ${data.map(habit => `${habit.label}: your hours ${habit.current.toFixed(2)}, ${comparisonLabel.toLowerCase()} ${habit.target.toFixed(2)}.`).join(" ")}"
+             font-family="Segoe UI, Arial, sans-serif"
+             fill="#dceaf4">
 
-        <rect width="720" height="330" fill="white"/>
-
-        <text x="360" y="22"
-              text-anchor="middle" font-size="18">
-            Current vs Recommended Habits
+        <rect x="229" y="20" width="14" height="14" rx="3"
+              fill="#aad9f0"/>
+        <text x="251" y="32" font-size="14">
+            My habits
         </text>
 
-        <rect x="210" y="36" width="14" height="14"
-              fill="#94a3b8"/>
-        <text x="230" y="48" font-size="12">
-            Current
-        </text>
-
-        <rect x="360" y="36" width="14" height="14"
-              fill="#2563eb"/>
-        <text x="380" y="48" font-size="12">
-            Recommended
+        <rect x="374" y="20" width="14" height="14" rx="3"
+              fill="#f8db85"/>
+        <text x="396" y="32" font-size="14">
+            ${comparisonLabel}
         </text>
 
         <text x="15" y="165"
@@ -90,7 +85,7 @@ function buildRecommendationChart(gaps) {
         svg += `
             <line x1="50" y1="${y}"
                   x2="700" y2="${y}"
-                  stroke="#dddddd"/>
+                  stroke="#4b637b"/>
 
             <text x="42" y="${y + 4}"
                   text-anchor="end" font-size="11">
@@ -113,28 +108,28 @@ function buildRecommendationChart(gaps) {
             (roundedGap > 0 ? "+" : "") +
             roundedGap.toFixed(2);
 
-        const gapColor = roundedGap > 0 ? "#15803d" :
-                         roundedGap < 0 ? "#dc2626" :
-                         "#64748b";
+        const gapColor = roundedGap > 0 ? "#a6e1b7" :
+                         roundedGap < 0 ? "#f4b2ad" :
+                         "#bbcbd9";
 
         svg += `
-            <rect x="${x - 34}"
+            <rect class="average-chart-bar" x="${x - 34}"
                   y="${bottom - currentHeight}"
                   width="30" height="${currentHeight}"
-                  fill="#94a3b8"/>
+                  rx="5" fill="#aad9f0"/>
 
-            <rect x="${x + 4}"
+            <rect class="average-chart-bar" x="${x + 4}"
                   y="${bottom - targetHeight}"
                   width="30" height="${targetHeight}"
-                  fill="#2563eb"/>
+                  rx="5" fill="#f8db85"/>
 
-            <text x="${x - 19}"
+            <text class="average-chart-value" x="${x - 19}"
                   y="${bottom - currentHeight - 5}"
                   text-anchor="middle" font-size="11">
                 ${habit.current.toFixed(2)}
             </text>
 
-            <text x="${x + 19}"
+            <text class="average-chart-value" x="${x + 19}"
                   y="${bottom - targetHeight - 5}"
                   text-anchor="middle" font-size="11">
                 ${habit.target.toFixed(2)}
@@ -156,9 +151,9 @@ function buildRecommendationChart(gaps) {
     return svg + "</svg>";
 }
 
-function renderRecommendationChart(container, gaps) {
+function renderRecommendationChart(container, gaps, planMode = false) {
 
-    container.innerHTML = buildRecommendationChart(gaps);
+    container.innerHTML = buildRecommendationChart(gaps, planMode);
 }
 
 // Allow the graph function to be tested using Node.js.

@@ -14,6 +14,9 @@ public final class InputValidator {
         double physical = readHours(fields, "physicalActivityHours");
 
         double totalHours = study + extracurricular + sleep + social + physical;
+        if (totalHours == 0) {
+            throw new IllegalArgumentException("Enter more than 0 hours for at least one activity.");
+        }
         if (totalHours - 24 > 1e-12) {
             throw new IllegalArgumentException("Your five activities must add up to 24 hours or less.");
         }

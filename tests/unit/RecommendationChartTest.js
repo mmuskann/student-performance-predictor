@@ -46,8 +46,8 @@ test("UT-G03: Ten comparison bars", () => {
 });
 
 test("UT-G04: Legend and axis labels", () => {
-    assert.ok(chart.includes("Current"));
-    assert.ok(chart.includes("Recommended"));
+    assert.ok(chart.includes("My habits"));
+    assert.ok(chart.includes("Peer average"));
     assert.ok(chart.includes("Hours per day"));
 });
 

@@ -72,10 +72,11 @@ public class RecommendationServiceTest {
         Result high = RecommendationService.generate(
             user, "High", students);
 
-        check("UT-S07: Highest performance band",
+        check("UT-S07: Highest-band peers and gaps without a higher target",
             high.targetBand() == null
-            && high.peerCount() == 0
-            && high.gaps().isEmpty()
+            && high.peerCount() == 1
+            && high.peers().get(0).band.equals("High")
+            && Arrays.equals(high.gaps().get("studyHours"), new double[]{4, 6, 2})
             && high.originalPlan().length == 0
             && high.recommendation().equals(
                 "You are already in the highest performance band."));

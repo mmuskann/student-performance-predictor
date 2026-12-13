@@ -2,7 +2,7 @@
 
 [Java test](InputValidatorTest.java) · JUnit 5
 
-## Test copy
+## Initial Test
 
 Test copy uses a 25-hour limit.
 
@@ -14,7 +14,7 @@ Test copy uses a 25-hour limit.
 | Stress option 3 | Invalid stress error | Invalid stress error | PASS |
 | Blank, missing, text, NaN, Infinity | All rejected | All rejected | PASS |
 | −0.1 h or 24.1 h in one habit | Both rejected | Both rejected | PASS |
-## Working code
+## Test After Fix
 
 | Test case | Expected | Actual | Pass/Fail |
 |---|---|---|---|
@@ -25,4 +25,4 @@ Test copy uses a 25-hour limit.
 | Blank, missing, text, NaN, Infinity | All rejected | All rejected | PASS |
 | −0.1 h or 24.1 h in one habit | Both rejected | Both rejected | PASS |
 
-**6 passed on the working code.**
+**6 passed after the fix.**

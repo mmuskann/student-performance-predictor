@@ -163,13 +163,20 @@ function displayPeerComparison(data, userStress) {
     bars.appendChild(stressRow);
     const groupStress = mostCommonStress(peers);
     const averageLabel = "Average of " + peers.length + " peers";
+    const comparisonBand = data.targetBand ?? data.predictedBand;
+    document.querySelector(".compare-note").textContent = data.targetBand
+        ? "Compare your habits with similar students in a higher band to see what changes may help you improve."
+        : "You’re already in the highest band. Explore how your routine compares with similar students in High.";
+    const options = ["My habits", averageLabel, ...peers.map((peer, index) => "Peer " + (index + 1))];
 
     function selectPeer(option) {
-        const peer = option === 0 ? null : peers[option - 1];
-        const name = peer ? "Peer " + option : averageLabel;
-        document.getElementById("selected-peer").textContent = name + " · " + data.targetBand + " band";
+        const peer = peers[option - 2];
+        const name = options[option];
+        const comparing = option > 0;
+        document.getElementById("selected-peer").textContent =
+            comparing ? name + " · " + comparisonBand + " band" : name;
         for (const {row, current, average, scale, index} of rows) {
-            const target = peer ? peer.hours[index] : average;
+            const target = comparing ? (peer ? peer.hours[index] : average) : current;
             const difference = Number((target - current).toFixed(2));
             const shared = Math.min(current, target) / scale * 100;
             const delta = row.querySelector(".delta");
@@ -182,22 +189,32 @@ function displayPeerComparison(data, userStress) {
             note.className = difference < 0 ? "less" : "more";
             row.title = name + ": " + Number(target.toFixed(2)) + " h/day";
         }
-        const stress = peer ? peer.stressLevel : groupStress;
+        const stress = comparing ? (peer ? peer.stressLevel : groupStress) : userStress;
         stressRow.dataset.level = stressNames[stress] || "Unavailable";
         stressRow.querySelector("strong").textContent = stressRow.dataset.level;
+        stressRow.querySelector("small").hidden = !comparing;
     }
 
-    for (let index = 0; index <= peers.length; index++) {
+    options.forEach((option, index) => {
         const label = document.createElement("label");
         const radio = document.createElement("input");
         radio.type = "radio";
         radio.name = "comparison-peer";
         radio.value = String(index);
         radio.checked = index === 0;
-        label.append(radio, index === 0 ? averageLabel : "Peer " + index);
+        label.append(radio, option);
         picker.appendChild(label);
-    }
+    });
     picker.onchange = event => selectPeer(Number(event.target.value));
     picker.scrollTop = 0;
     selectPeer(0);
+
+    document.getElementById("open-average-chart").onclick = () => {
+        document.getElementById("average-chart-heading").textContent = "My habits vs. " + averageLabel.toLowerCase();
+        renderRecommendationChart(document.getElementById("average-chart-plot"), data.gaps);
+        document.getElementById("average-chart-stress").textContent =
+            "Stress level · You: " + stressNames[userStress] + " · Most common among peers: " +
+            (stressNames[groupStress] || "Unavailable");
+        document.getElementById("average-chart-dialog").showModal();
+    };
 }
